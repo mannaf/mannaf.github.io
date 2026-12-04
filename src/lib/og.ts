@@ -1,0 +1,51 @@
+/** Per-page social share images (Open Graph): which pages get one, and what they show. */
+import { getCollection } from 'astro:content';
+import { isPublished } from './format';
+import { stripPlaceholders } from './text';
+import { SECTION_TONE, type Tone } from './tone';
+
+export interface OgPage { path: string; title: string; eyebrow: string; tone: Tone; subtitle?: string; photo?: boolean }
+
+const STATIC: OgPage[] = [
+  { path: '/', title: 'Md. Abde Mannaf', eyebrow: 'Applied Mathematics · Collective Behavior', tone: 'teal', subtitle: 'Senior Lecturer, Northern University of Bangladesh', photo: true },
+  { path: '/about/', title: 'About', eyebrow: 'Biography', tone: SECTION_TONE.about, subtitle: 'Education, academic positions and skills', photo: true },
+  { path: '/research/', title: 'Research', eyebrow: 'Research', tone: SECTION_TONE.research, subtitle: 'Collective behavior, complex systems and nonlinear dynamics' },
+  { path: '/publications/', title: 'Publications', eyebrow: 'Research', tone: SECTION_TONE.publications, subtitle: 'Peer-reviewed journal articles' },
+  { path: '/teaching/', title: 'Teaching', eyebrow: 'Teaching', tone: SECTION_TONE.teaching, subtitle: 'Courses, lecture notes and resources' },
+  { path: '/teams/', title: 'Research Teams', eyebrow: 'Mentoring', tone: SECTION_TONE.teams },
+  { path: '/groups/', title: 'Student Groups', eyebrow: 'Mentoring', tone: SECTION_TONE.groups },
+  { path: '/phd/', title: 'PhD Profile', eyebrow: 'Prospective PhD student', tone: SECTION_TONE.phd, subtitle: 'Collective behavior and complex systems', photo: true },
+  { path: '/books/', title: 'Books', eyebrow: 'Teaching', tone: SECTION_TONE.books },
+  { path: '/resources/', title: 'Resources', eyebrow: 'Teaching', tone: SECTION_TONE.resources },
+  { path: '/news/', title: 'News', eyebrow: 'News', tone: SECTION_TONE.news, subtitle: 'Talks, publications and updates' },
+  { path: '/contact/', title: 'Contact', eyebrow: 'Contact', tone: SECTION_TONE.contact, subtitle: 'PhD supervisors, collaborators and students welcome' },
+];
+
+let cache: Promise<OgPage[]> | undefined;
+export function ogPages(): Promise<OgPage[]> {
+  return (cache ??= (async () => {
+    const [research, pubs, courses, notes, teams, groups, news] = await Promise.all([
+      getCollection('research', isPublished), getCollection('publications', isPublished), getCollection('courses', isPublished),
+      getCollection('notes', isPublished), getCollection('teams', isPublished), getCollection('student-groups', isPublished), getCollection('news', isPublished),
+    ]);
+    const s = stripPlaceholders;
+    return [
+      ...STATIC,
+      ...research.map((e) => ({ path: `/research/${e.id}/`, title: s(e.data.title), eyebrow: 'Research project', tone: SECTION_TONE.research })),
+      ...pubs.map((e) => ({ path: `/publications/${e.id}/`, title: e.data.title, eyebrow: `${e.data.venue} · ${e.data.year}`, tone: SECTION_TONE.publications })),
+      ...courses.map((e) => ({ path: `/teaching/${e.id}/`, title: s(e.data.title), eyebrow: 'Course', tone: SECTION_TONE.teaching, subtitle: e.data.institution })),
+      ...notes.map((e) => ({ path: `/teaching/notes/${e.id}/`, title: s(e.data.title), eyebrow: 'Lecture notes', tone: SECTION_TONE.teaching })),
+      ...teams.map((e) => ({ path: `/teams/${e.id}/`, title: s(e.data.name), eyebrow: 'Research team', tone: SECTION_TONE.teams })),
+      ...groups.map((e) => ({ path: `/groups/${e.id}/`, title: s(e.data.name), eyebrow: 'Student group', tone: SECTION_TONE.groups })),
+      ...news.map((e) => ({ path: `/news/${e.id}/`, title: e.data.title, eyebrow: 'News', tone: SECTION_TONE.news })),
+    ];
+  })());
+}
+
+/** URL of the generated image for a page path, or undefined if the page has none. */
+export async function ogImageFor(pathname: string) {
+  const p = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  const hit = (await ogPages()).find((x) => x.path === p);
+  return hit ? ogFile(hit.path) : undefined;
+}
+export const ogFile = (path: string) => `/og/${path === '/' ? 'home' : path.replace(/^\/|\/$/g, '')}.jpg`;

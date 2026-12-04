@@ -1,0 +1,9 @@
+---
+/** Renders the front-matter media of an entry: videos, then gallery. */
+import Video from './Video.astro';
+import Gallery from './Gallery.astro';
+interface Props { videos?: { url: string; title?: string; caption?: string; poster?: string }[]; gallery?: { src: string; alt: string; caption?: string }[] }
+const { videos = [], gallery = [] } = Astro.props;
+---
+{videos.map((v) => <Video {...v} />)}
+{gallery.length > 0 && <Gallery images={gallery} title="Photos" />}

@@ -1,0 +1,54 @@
+---
+import { lastUpdated } from '@/lib/updated';
+import { getCollection, getEntry, getEntries, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import Text from '@/components/ui/Text.astro';
+import MemberList from '@/components/mentoring/MemberList.astro';
+import { isPublished, formatDate } from '@/lib/format';
+import { stripPlaceholders } from '@/lib/text';
+
+export async function getStaticPaths() {
+  return (await getCollection('student-groups', isPublished)).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const course = d.course ? await getEntry(d.course) : undefined;
+const resources = (await getEntries(d.resources)).filter(Boolean).filter(isPublished);
+const activities = [...d.activities].sort((a, b) => +(b.date ?? 0) - +(a.date ?? 0));
+const title = stripPlaceholders(d.name);
+---
+<DetailLayout updated={lastUpdated(entry.filePath)} tone="rose" title={title} description={stripPlaceholders(d.summary)} image={d.cover} eyebrow="Student group" crumbs={[{ label: 'Student Groups', href: '/groups/' }, { label: title }]}>
+  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  {d.cover && <img src={d.cover} alt={d.coverAlt ?? ''} class="rounded-md" />}
+  <h2>Purpose</h2>
+  <p><Text value={d.purpose} /></p>
+  <Content components={mdxComponents} />
+  <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
+  {activities.length > 0 && (
+    <><h2>Activities</h2>
+      <ol class="not-prose relative space-y-6 border-l border-rule pl-6">
+        {activities.map((a) => (
+          <li class="relative"><span class="absolute -left-[calc(1.5rem+5.5px)] top-[0.4rem] size-3 rounded-full border-2 border-accent bg-paper" aria-hidden="true"></span>
+            {a.date && <p class="text-sm text-muted">{formatDate(a.date)}</p>}
+            <p class="font-serif text-lg text-ink"><Text value={a.title} /></p>
+            {a.description && <p class="text-[0.95rem] text-muted"><Text value={a.description} /></p>}
+          </li>
+        ))}
+      </ol></>
+  )}
+  {d.projects.length > 0 && (<><h2>Student projects</h2><ul>{d.projects.map((pr) => <li>{pr.link ? <a href={pr.link}><Text value={pr.title} /></a> : <strong><Text value={pr.title} /></strong>}{pr.description && <> — <Text value={pr.description} /></>}</li>)}</ul></>)}
+  {d.achievements.length > 0 && (<><h2>Achievements</h2><ul>{d.achievements.map((a) => <li><Text value={a} /></li>)}</ul></>)}
+  {resources.length > 0 && (<><h2>Learning resources</h2><ul>{resources.map((r) => <li><a href={r.data.file ?? r.data.url}>{r.data.title}</a> — {r.data.summary}</li>)}</ul></>)}
+  {d.members.some((m) => m.public) && (<><h2>Members</h2><MemberList members={d.members} /></>)}
+  <Fragment slot="aside">
+    <dl class="space-y-4">
+      {course && <div><dt class="eyebrow mb-1">Course</dt><dd><a href={`/teaching/${course.id}/`} class="link-underline">{course.data.title}</a></dd></div>}
+      {d.subject && <div><dt class="eyebrow mb-1">Subject</dt><dd class="text-ink">{d.subject}</dd></div>}
+      {d.session && <div><dt class="eyebrow mb-1">Session</dt><dd class="text-ink">{d.session}</dd></div>}
+      <div><dt class="eyebrow mb-1">Status</dt><dd class="capitalize text-ink">{d.status}</dd></div>
+    </dl>
+  </Fragment>
+</DetailLayout>

@@ -1,0 +1,201 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Dark mode follows [data-theme="dark"] on <html> (set by the theme script). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Design tokens (see docs/DESIGN_SYSTEM.md) ---------- */
+:root {
+  --paper: #faf8f4;
+  --surface: #ffffff;
+  --ink: #1b1f24;
+  --muted: #5b6470;
+  --rule: #e4e0d8;
+  --accent: #0d6d66;
+  --accent-soft: #dcf2ef;
+  --highlight: #9a5418;
+  --footer: #172036;
+  /* Colour palette: one tone per section (strong = text/lines, soft = backgrounds) */
+  --c-teal: #0d6d66;   --c-teal-soft: #dcf2ef;
+  --c-indigo: #4338ca; --c-indigo-soft: #e5e6fb;
+  --c-coral: #b13a0a;  --c-coral-soft: #fde6d8;
+  --c-amber: #8a5a05;  --c-amber-soft: #fbf0cf;
+  --c-green: #137138;  --c-green-soft: #dcf3e3;
+  --c-rose: #be185d;   --c-rose-soft: #fbe3ee;
+  --c-sky: #0369a1;    --c-sky-soft: #dcf0fa;
+  --footer-ink: #e9efee;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --paper: #121417;
+  --surface: #1a1d21;
+  --ink: #e8e6e1;
+  --muted: #9aa3ad;
+  --rule: #2a2e34;
+  --accent: #5eead4;
+  --accent-soft: #12302d;
+  --highlight: #e0a060;
+  --footer: #0c0e10;
+  --c-teal: #5eead4;   --c-teal-soft: #12302d;
+  --c-indigo: #a5b4fc; --c-indigo-soft: #1f2145;
+  --c-coral: #fdba74;  --c-coral-soft: #3a2116;
+  --c-amber: #fcd34d;  --c-amber-soft: #352b10;
+  --c-green: #86efac;  --c-green-soft: #13301e;
+  --c-rose: #f9a8d4;   --c-rose-soft: #3a1628;
+  --c-sky: #7dd3fc;    --c-sky-soft: #10293a;
+  --footer-ink: #d9dcd8;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-highlight: var(--highlight);
+  --color-footer: var(--footer);
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-footer-ink: var(--footer-ink);
+
+  --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --container-prose: 720px;
+  --container-page: 1120px;
+}
+
+/* ---------- Tones: set on any wrapper; children use text-tone / bg-tone-soft / border-tone ---------- */
+:root { --tone: var(--accent); --tone-soft: var(--accent-soft); }
+.tone-teal   { --tone: var(--c-teal);   --tone-soft: var(--c-teal-soft); }
+.tone-indigo { --tone: var(--c-indigo); --tone-soft: var(--c-indigo-soft); }
+.tone-coral  { --tone: var(--c-coral);  --tone-soft: var(--c-coral-soft); }
+.tone-amber  { --tone: var(--c-amber);  --tone-soft: var(--c-amber-soft); }
+.tone-green  { --tone: var(--c-green);  --tone-soft: var(--c-green-soft); }
+.tone-rose   { --tone: var(--c-rose);   --tone-soft: var(--c-rose-soft); }
+.tone-sky    { --tone: var(--c-sky);    --tone-soft: var(--c-sky-soft); }
+
+/* Signature multicolour stripe (hard colour stops, not a blend) */
+.stripe-palette {
+  background: linear-gradient(90deg,
+    var(--c-teal) 0 14.28%, var(--c-indigo) 0 28.57%, var(--c-coral) 0 42.85%, var(--c-amber) 0 57.14%,
+    var(--c-green) 0 71.42%, var(--c-rose) 0 85.71%, var(--c-sky) 0 100%);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 100%;
+    scroll-padding-top: 5rem;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply min-h-dvh flex flex-col;
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.65;
+  }
+  h1, h2, h3.serif {
+    @apply font-serif font-medium tracking-[-0.01em] text-ink;
+    line-height: 1.15;
+  }
+  a { @apply text-accent; text-underline-offset: 0.2em; }
+  ::selection { background: var(--accent-soft); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  hr { border-color: var(--rule); }
+}
+
+/* ---------- Reusable utilities ---------- */
+@utility container-page {
+  @apply mx-auto w-full max-w-(--container-page) px-5 sm:px-8;
+}
+@utility container-prose {
+  @apply mx-auto w-full max-w-(--container-prose) px-5 sm:px-8;
+}
+@utility eyebrow {
+  @apply font-sans text-xs font-medium uppercase tracking-[0.08em] text-muted;
+}
+@utility link-quiet {
+  @apply text-ink no-underline transition-colors duration-200 hover:text-accent;
+}
+@utility link-underline {
+  @apply no-underline;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 220ms ease, color 200ms ease;
+  &:hover, &:focus-visible { background-size: 100% 1px; }
+}
+
+/* Long-form content (Markdown/MDX bodies) */
+@utility prose-academic {
+  @apply prose max-w-none;
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-quotes: var(--muted);
+  --tw-prose-quote-borders: var(--rule);
+  --tw-prose-hr: var(--rule);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--ink);
+  --tw-prose-th-borders: var(--rule);
+  --tw-prose-td-borders: var(--rule);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  & :where(h2, h3) { @apply font-serif font-medium; }
+  & :where(.katex-display) { @apply overflow-x-auto overflow-y-hidden py-1; }
+  & :where(a) { overflow-wrap: anywhere; }
+  & :where(img) { border-radius: 6px; }
+}
+
+/* Draft/placeholder marker, visible only in development */
+.placeholder {
+  @apply rounded-sm px-1 text-highlight;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  overflow-wrap: anywhere;
+  background: color-mix(in oklab, var(--highlight) 12%, transparent);
+  outline: 1px dashed var(--highlight);
+}
+
+/* Subtle reveal on scroll (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { opacity: 0; transform: translateY(8px); transition: opacity 500ms ease, transform 500ms ease; }
+  .js .reveal.is-visible { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Pagefind search UI (modal and /search/ page) ---------- */
+.pagefind-academic {
+  --pagefind-ui-primary: var(--tone);
+  --pagefind-ui-text: var(--ink);
+  --pagefind-ui-background: var(--surface);
+  --pagefind-ui-border: var(--rule);
+  --pagefind-ui-tag: var(--tone-soft);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 8px;
+  --pagefind-ui-font: var(--font-sans);
+  --pagefind-ui-scale: 0.9;
+}
+.pagefind-academic .pagefind-ui__result-link { color: var(--ink); font-family: var(--font-serif); }
+.pagefind-academic .pagefind-ui__result-link:hover { color: var(--tone); }
+.pagefind-academic mark { background: var(--tone-soft); color: var(--ink); }
+
+/* ---------- Print: clean, ink-on-white, show link targets ---------- */
+@media print {
+  [data-header], footer, #mobile-menu, [data-theme-toggle], [data-pub-filters], details summary, .reveal-skip { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; color: #555; overflow-wrap: anywhere; }
+  section, li, figure { break-inside: avoid; }
+  .bg-accent { background: #fff !important; color: #000 !important; border: 1px solid #999; }
+}

@@ -1,0 +1,68 @@
+---
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { personSchema } from '@/lib/schema';
+import { getCollection, getEntry, render } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import Tag from '@/components/ui/Tag.astro';
+import Text from '@/components/ui/Text.astro';
+import Timeline from '@/components/ui/Timeline.astro';
+import PubItem from '@/components/publications/PubItem.astro';
+import TalkList from '@/components/research/TalkList.astro';
+import { getProfile } from '@/lib/site';
+import { isPublished } from '@/lib/format';
+import 'katex/dist/katex.min.css';
+
+const { data: p } = await getProfile();
+const statement = await getEntry('pages', 'phd-statement');
+const Statement = statement ? (await render(statement)).Content : null;
+const selected = (await getCollection('publications', (e) => isPublished(e) && e.data.featured)).sort((a, b) => b.data.year - a.data.year);
+const education = p.education.map((e) => ({ period: [e.start, e.end].filter(Boolean).join(' – '), title: e.degree, subtitle: e.institution, detail: e.result, points: e.thesis ? [`Thesis: ${e.thesis}`] : [] }));
+---
+<PageLayout tone="rose" title="PhD Profile" eyebrow="Prospective PhD student" intro="Research profile for prospective supervisors and admissions committees.">
+  <JsonLd slot="head" data={personSchema(p)} />
+  <div class="grid gap-6 rounded-md border border-rule bg-surface p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+    <div>
+      <p class="eyebrow">Seeking</p>
+      <p class="mt-2 font-serif text-2xl leading-snug">{p.openTo}</p>
+      {statement?.data.intro && <p class="mt-3 text-muted"><Text value={statement.data.intro} /></p>}
+    </div>
+    <div class="flex flex-wrap gap-3">
+      {p.cv ? <Button href={p.cv} variant="primary" download>Download CV</Button> : <Button href="/contact/" variant="primary">Request CV</Button>}
+      {p.researchStatement && <Button href={p.researchStatement} download>Research statement (PDF)</Button>}
+      <Button href={`mailto:${p.email}`} variant="ghost">Email me</Button>
+    </div>
+  </div>
+
+  <section class="mt-16" aria-labelledby="focus-h">
+    <SectionHeader number="01" label="Focus" title="Research interests" id="focus-h" />
+    <ul class="flex flex-wrap gap-2">{p.researchInterests.map((r) => <li><Tag auto={r}>{r}</Tag></li>)}</ul>
+  </section>
+
+  {Statement && (
+    <section class="mt-20" aria-labelledby="stmt-h">
+      <SectionHeader number="02" label="Statement" title={statement!.data.title} id="stmt-h" />
+      <div class="prose-academic max-w-(--container-prose)"><Statement /></div>
+    </section>
+  )}
+
+  <section class="mt-20" aria-labelledby="edu-h">
+    <SectionHeader number="03" label="Background" title="Academic background" id="edu-h" href="/about/" linkText="Full biography" />
+    <Timeline items={education} />
+  </section>
+
+  {selected.length > 0 && (
+    <section class="mt-20" aria-labelledby="sel-h">
+      <SectionHeader number="04" label="Publications" title="Selected publications (first author)" id="sel-h" href="/publications/" linkText="All publications" />
+      <ol class="space-y-3">{selected.map((pub) => <PubItem pub={pub} cite />)}</ol>
+    </section>
+  )}
+
+  {p.talks.length > 0 && (
+    <section class="mt-20" aria-labelledby="talks-h">
+      <SectionHeader number="05" label="Presentations" title="Conference presentations" id="talks-h" />
+      <TalkList talks={p.talks} />
+    </section>
+  )}
+</PageLayout>

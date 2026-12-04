@@ -1,0 +1,37 @@
+---
+/** Detail pages (project, team, note…): breadcrumbs, title, meta aside, prose body with KaTeX. */
+import 'katex/dist/katex.min.css';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import type { Tone } from '@/lib/tone';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  crumbs: { label: string; href?: string }[];
+  eyebrow?: string;
+  tone?: Tone;
+  updated?: Date; // last change of the content file
+}
+const { title, description, image, crumbs, eyebrow, tone, updated } = Astro.props;
+const updatedText = updated?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
+const hasAside = Astro.slots.has('aside');
+---
+<BaseLayout title={title} description={description} image={image} type="article">
+  <slot name="head" slot="head" />
+  <div class:list={['contents', tone && `tone-${tone}`]}>
+  <div class="bg-gradient-to-b from-tone-soft/60 to-paper"><div class="container-page pt-10 pb-2 sm:pt-14">
+    <Breadcrumbs items={crumbs} />
+    <header class="mt-8 max-w-3xl">
+      {eyebrow && <p class="eyebrow mb-4 flex items-center gap-2 !text-tone"><span class="inline-block h-2.5 w-2.5 rounded-full bg-tone" aria-hidden="true"></span>{eyebrow}</p>}
+      <h1 class="text-3xl sm:text-[2.5rem]">{title}</h1>
+      <slot name="lead" />
+    </header>
+  </div></div>
+  <div class:list={['container-page mt-10 pb-24 border-t border-rule pt-10', hasAside && 'grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_260px]']}>
+    <article class="prose-academic max-w-(--container-prose) [--tw-prose-links:var(--tone)]"><slot />{updatedText && <p class="not-prose mt-14 border-t border-rule pt-4 text-xs text-muted">Last updated <time datetime={updated!.toISOString()}>{updatedText}</time></p>}</article>
+    {hasAside && <aside data-pagefind-ignore class="text-sm text-muted space-y-6 lg:sticky lg:top-24 lg:self-start"><slot name="aside" /></aside>}
+  </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,19 @@
+---
+import Text from './Text.astro';
+import type { Tone } from '@/lib/tone';
+/** Content card: optional cover image, eyebrow, title, summary. The whole card is clickable. */
+interface Props { href: string; title: string; eyebrow?: string; summary?: string; cover?: string; coverAlt?: string; tone?: Tone }
+const { href, title, eyebrow, summary, cover, coverAlt = '', tone } = Astro.props;
+---
+<article class:list={['group relative flex flex-col overflow-hidden rounded-md border border-rule bg-surface transition duration-200 hover:-translate-y-0.5 hover:border-tone/50 hover:shadow-[0_10px_28px_-14px_rgb(0_0_0/0.22)]', tone && `tone-${tone}`]}>
+  <span class="block h-1 w-full bg-tone" aria-hidden="true"></span>
+  {cover && <img src={cover} alt={coverAlt} loading="lazy" decoding="async" class="aspect-[16/9] w-full object-cover" />}
+  <div class="flex flex-1 flex-col p-5 sm:p-6">
+    {eyebrow && <p class="eyebrow mb-3 !text-tone"><Text value={eyebrow} /></p>}
+    <h3 class="font-serif text-xl font-medium leading-snug">
+      <a href={href} class="link-quiet after:absolute after:inset-0"><Text value={title} /></a>
+    </h3>
+    {summary && <p class="mt-2 text-[0.95rem] text-muted sm:mt-3"><Text value={summary} /></p>}
+    <slot />
+  </div>
+</article>

@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isOwner, formatDate } from '@/lib/format';
+interface Props { talks: CollectionEntry<'profile'>['data']['talks'] }
+const { talks } = Astro.props;
+const sorted = [...talks].sort((a, b) => +b.date - +a.date);
+---
+<ol class="divide-y divide-rule">
+  {sorted.map((t) => (
+    <li class="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[140px_1fr]">
+      <time class="text-sm text-muted" datetime={t.date.toISOString().slice(0, 10)}>{formatDate(t.date, 'short')}</time>
+      <div>
+        <p class="font-serif text-lg leading-snug text-ink">{t.title}</p>
+        <p class="mt-1 text-sm text-muted">{t.authors.map((a, i) => <>{i > 0 && ', '}{isOwner(a) ? <strong class="font-semibold text-ink">{a}</strong> : a}</>)}</p>
+        <p class="mt-1 text-sm"><span class="text-accent">{t.event}</span>{t.venue && <span class="text-muted"> · {t.venue}</span>}</p>
+        <p class="mt-1 text-xs text-muted">{t.kind}{t.note && ` · ${t.note}`}</p>
+      </div>
+    </li>
+  ))}
+</ol>

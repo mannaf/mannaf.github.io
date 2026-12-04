@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isOwner, citationDetails } from '@/lib/format';
+import { toBibtex } from '@/lib/bibtex';
+import BibtexBlock from './BibtexBlock.astro';
+
+interface Props { pub: CollectionEntry<'publications'>; showYear?: boolean; cite?: boolean; [attr: `data-${string}`]: string | number | undefined }
+const { pub, showYear = true, cite = false, ...attrs } = Astro.props;
+const d = pub.data;
+const details = citationDetails(d);
+const doiUrl = d.doi ? `https://doi.org/${d.doi}` : undefined;
+const link = `/publications/${pub.id}/`;
+---
+<li {...attrs} class="group relative grid gap-x-6 gap-y-1 rounded-r-md border-l-2 border-rule bg-surface/60 py-5 pl-5 pr-4 transition-colors duration-200 hover:border-tone sm:grid-cols-[64px_1fr]">
+  {showYear && <span class="font-serif text-lg font-medium leading-snug text-tone">{d.year}</span>}
+  <div class:list={[!showYear && 'sm:col-span-2']}>
+    <h3 class="font-serif text-[1.15rem] font-medium leading-snug text-ink">
+      <a href={link} class="link-quiet">{d.title}</a>
+    </h3>
+    <p class="mt-1.5 text-sm text-muted">
+      {d.authors.map((a, i) => <>{i > 0 && (i === d.authors.length - 1 ? ' and ' : ', ')}{isOwner(a) ? <strong class="font-semibold text-ink">{a}</strong> : a}</>)}
+    </p>
+    <p class="mt-1 text-sm">
+      <em class="font-medium not-italic text-tone">{d.venue}</em>{details && <span class="text-muted"> · {details}</span>}
+      {d.status !== 'published' && <span class="text-highlight"> · {d.status.replace('-', ' ')}</span>}
+    </p>
+    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium">
+      {doiUrl && <a href={doiUrl} class="link-underline" target="_blank" rel="noopener">DOI: {d.doi}</a>}
+      {d.pdf && <a href={d.pdf} class="link-underline" download>PDF</a>}
+      {d.url && <a href={d.url} class="link-underline" target="_blank" rel="noopener">Publisher</a>}
+      {d.quartile && <span class:list={['rounded-full bg-tone-soft px-2 py-0.5 text-tone', { Q1: 'tone-green', Q2: 'tone-sky', Q3: 'tone-amber', Q4: 'tone-rose' }[d.quartile]]} title={`Journal ranking: ${d.quartile}`}>{d.quartile}</span>}
+    </div>
+    {cite && <BibtexBlock bibtex={toBibtex(pub)} />}
+  </div>
+</li>

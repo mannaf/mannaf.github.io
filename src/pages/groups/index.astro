@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import { byOrder, isPublished } from '@/lib/format';
+
+const groups = (await getCollection('student-groups', isPublished)).sort(byOrder);
+const active = groups.filter((g) => g.data.status === 'active');
+const past = groups.filter((g) => g.data.status === 'past');
+const eyebrow = (g: (typeof groups)[number]) => [g.data.subject, g.data.session].filter(Boolean).join(' · ') || 'Student group';
+---
+<PageLayout tone="rose" title="Student Groups" eyebrow="Mentoring" intro="Course-based and study groups where students learn together, work on projects and share resources.">
+  {groups.length === 0 ? <EmptyState what="student groups" /> : (
+    <>
+      {active.length > 0 && (
+        <section aria-labelledby="active-h">
+          <SectionHeader number="01" label="Active" title="Active groups" id="active-h" />
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{active.map((g) => <Card href={`/groups/${g.id}/`} eyebrow={eyebrow(g)} title={g.data.name} summary={g.data.summary} cover={g.data.cover} coverAlt={g.data.coverAlt} />)}</div>
+        </section>
+      )}
+      {past.length > 0 && (
+        <section class="mt-16" aria-labelledby="past-h">
+          <SectionHeader number="02" label="Archive" title="Past groups" id="past-h" />
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{past.map((g) => <Card href={`/groups/${g.id}/`} eyebrow={eyebrow(g)} title={g.data.name} summary={g.data.summary} />)}</div>
+        </section>
+      )}
+    </>
+  )}
+</PageLayout>

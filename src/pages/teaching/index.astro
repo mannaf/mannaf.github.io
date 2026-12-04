@@ -1,0 +1,80 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import { byOrder, isPublished } from '@/lib/format';
+import Text from '@/components/ui/Text.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { getProfile } from '@/lib/site';
+const { data: profile } = await getProfile();
+
+const courses = (await getCollection('courses', isPublished)).sort(byOrder);
+const notes = await getCollection('notes', isPublished);
+const current = Object.entries(Object.groupBy(courses.filter((c) => c.data.status === 'current'), (c) => c.data.institution));
+const past = courses.filter((c) => c.data.status === 'past');
+const philosophy = await getEntry('pages', 'teaching-philosophy');
+const Philosophy = philosophy ? (await render(philosophy)).Content : null;
+const noteCount = (id: string) => notes.filter((n) => n.data.course.id === id).length;
+let n = 0; const num = () => String(++n).padStart(2, '0');
+---
+<PageLayout tone="amber" title="Teaching" eyebrow="Teaching" intro="Courses in differential equations, linear algebra, probability, statistics and engineering mathematics, with lecture notes and learning resources.">
+  {Philosophy && (
+    <section aria-labelledby="phil-h">
+      <SectionHeader number={num()} label="Approach" title={philosophy!.data.title} id="phil-h" />
+      <div class="prose-academic max-w-(--container-prose)"><Philosophy /></div>
+    </section>
+  )}
+
+  <section class="mt-20" aria-labelledby="cur-h">
+    <SectionHeader number={num()} label="Courses" title="Current courses" id="cur-h" />
+    {current.length === 0 ? <EmptyState what="courses" /> : current.map(([inst, list]) => (
+      <div class="mb-12">
+        <p class="eyebrow mb-4">{inst}</p>
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {list!.map((c) => (
+            <Card href={`/teaching/${c.id}/`} eyebrow={[c.data.code, c.data.level, c.data.term].filter(Boolean).join(' · ')} title={c.data.title} summary={c.data.summary}>
+              {noteCount(c.id) > 0 && <p class="mt-4 text-xs font-medium text-accent">{noteCount(c.id)} lecture notes</p>}
+            </Card>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  {past.length > 0 && (
+    <section class="mt-12" aria-labelledby="past-h">
+      <SectionHeader number={num()} label="Archive" title="Previously taught" id="past-h" />
+      <ul class="divide-y divide-rule border-y border-rule">
+        {past.map((c) => <li><a href={`/teaching/${c.id}/`} class="flex justify-between gap-4 py-3 text-ink no-underline hover:text-accent"><span class="font-serif text-lg">{c.data.title}</span><span class="text-sm text-muted">{c.data.institution}{c.data.term && ` · ${c.data.term}`}</span></a></li>)}
+      </ul>
+    </section>
+  )}
+
+  {profile.activities.length > 0 && (
+    <section class="mt-20" aria-labelledby="act-h">
+      <SectionHeader number={num()} label="Service" title="Academic activities" id="act-h" />
+      <ul class="divide-y divide-rule border-y border-rule">
+        {profile.activities.map((a) => (
+          <li class="grid gap-x-8 gap-y-2 py-5 sm:grid-cols-[180px_1fr]">
+            <div class="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start">
+              <Tag auto={a.kind}>{a.kind}</Tag>
+              {a.date && <span class="text-sm text-muted"><Text value={a.date} /></span>}
+            </div>
+            <div>
+              <p class="font-serif text-lg leading-snug text-ink"><Text value={a.title} /></p>
+              {(a.role || a.organization) && <p class="mt-1 text-sm text-muted">{a.role && <Text value={a.role} />}{a.role && a.organization && ' · '}{a.organization && <Text value={a.organization} />}</p>}
+              {a.description && <p class="mt-1 text-sm text-muted"><Text value={a.description} /></p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="mt-20 flex flex-col items-start justify-between gap-4 rounded-md border border-rule bg-surface p-8 sm:flex-row sm:items-center">
+    <div><p class="eyebrow">For students</p><p class="mt-2 font-serif text-2xl">Lecture notes, slides and downloads</p></div>
+    <a href="/resources/" class="link-underline font-medium">Go to resources →</a>
+  </section>
+</PageLayout>

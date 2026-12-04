@@ -1,0 +1,29 @@
+---
+/** Co-authors with paper counts; each links to the publication list filtered to their papers. */
+import { getCollaborators } from '@/lib/collaborators';
+const all = await getCollaborators();
+const frequent = all.filter((c) => c.papers > 1);
+const others = all.filter((c) => c.papers === 1);
+const max = Math.max(...all.map((c) => c.papers), 1);
+---
+{all.length > 0 && (
+  <div>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {frequent.map((c) => (
+        <li>
+          <a href={`/publications/?q=${encodeURIComponent(c.query)}`} class="group block rounded-md border border-rule bg-surface p-4 no-underline transition hover:border-tone">
+            <span class="block font-serif text-lg leading-snug text-ink group-hover:text-tone">{c.name}</span>
+            <span class="mt-1 block text-sm text-muted">{c.papers} joint papers · {c.first === c.last ? c.first : `${c.first}–${c.last}`}</span>
+            <span class="mt-3 block h-1.5 overflow-hidden rounded-full bg-tone-soft" aria-hidden="true"><span class="block h-full rounded-full bg-tone" style={`width:${(c.papers / max) * 100}%`}></span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {others.length > 0 && (
+      <p class="mt-6 text-sm leading-relaxed text-muted">
+        <span class="font-medium text-ink">Also co-authored with: </span>
+        {others.map((c, i) => <>{i > 0 && ', '}<a href={`/publications/?q=${encodeURIComponent(c.query)}`} class="link-quiet !text-muted hover:!text-tone">{c.name}</a></>)}.
+      </p>
+    )}
+  </div>
+)}

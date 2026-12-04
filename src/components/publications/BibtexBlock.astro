@@ -1,0 +1,24 @@
+---
+/** Collapsible BibTeX with a copy button. */
+interface Props { bibtex: string; open?: boolean }
+const { bibtex, open = false } = Astro.props;
+---
+<details class="group/bib mt-3" open={open}>
+  <summary class="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-accent [&::-webkit-details-marker]:hidden">
+    <span class="transition group-open/bib:rotate-90" aria-hidden="true">›</span> Cite (BibTeX)
+  </summary>
+  <div class="relative mt-2">
+    <pre tabindex="0" aria-label="BibTeX citation" class="overflow-x-auto focus-visible:outline-tone rounded-md border border-rule bg-paper p-4 pr-20 font-mono text-xs leading-relaxed text-ink"><code>{bibtex}</code></pre>
+    <button type="button" data-copy class="absolute right-2 top-2 rounded border border-rule bg-surface px-2 py-1 text-xs text-muted transition hover:text-accent">Copy</button>
+  </div>
+</details>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    if (btn.dataset.bound) return; btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const text = btn.parentElement?.querySelector('code')?.textContent ?? '';
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; } catch { btn.textContent = 'Select & copy'; }
+      setTimeout(() => (btn.textContent = 'Copy'), 1800);
+    });
+  });
+</script>

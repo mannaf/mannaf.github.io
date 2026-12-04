@@ -1,0 +1,45 @@
+---
+import { lastUpdated } from '@/lib/updated';
+import { getCollection, getEntries, getEntry, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import Text from '@/components/ui/Text.astro';
+import Tag from '@/components/ui/Tag.astro';
+import PubItem from '@/components/publications/PubItem.astro';
+import { isPublished } from '@/lib/format';
+import { stripPlaceholders } from '@/lib/text';
+
+export async function getStaticPaths() {
+  return (await getCollection('research', isPublished)).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const pubs = (await getEntries(d.publications)).filter(Boolean).filter(isPublished).sort((a, b) => b.data.year - a.data.year);
+const team = d.team ? await getEntry(d.team) : undefined;
+const years = d.startYear ? `${d.startYear} – ${d.endYear ?? (d.status === 'ongoing' ? 'present' : '')}` : undefined;
+---
+<DetailLayout updated={lastUpdated(entry.filePath)} tone="indigo" title={d.title} description={stripPlaceholders(d.summary)} image={d.cover} eyebrow={d.status === 'ongoing' ? 'Ongoing research' : 'Research'}
+  crumbs={[{ label: 'Research', href: '/research/' }, { label: d.title }]}>
+  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  {d.cover && <img src={d.cover} alt={d.coverAlt ?? ''} class="rounded-md" />}
+  <Content components={mdxComponents} />
+  <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
+  {pubs.length > 0 && (
+    <>
+      <h2>Related publications</h2>
+      <ol class="not-prose space-y-3">{pubs.map((pub) => <PubItem pub={pub} />)}</ol>
+    </>
+  )}
+  <Fragment slot="aside">
+    <dl class="space-y-4">
+      <div><dt class="eyebrow mb-1">Status</dt><dd class="capitalize text-ink">{d.status}</dd></div>
+      {years && <div><dt class="eyebrow mb-1">Period</dt><dd class="text-ink">{years}</dd></div>}
+      {pubs.length > 0 && <div><dt class="eyebrow mb-1">Publications</dt><dd class="text-ink">{pubs.length}</dd></div>}
+      {team && <div><dt class="eyebrow mb-1">Team</dt><dd><a href={`/teams/${team.id}/`} class="link-underline"><Text value={team.data.name} /></a></dd></div>}
+      {d.collaborators.length > 0 && <div><dt class="eyebrow mb-1">Collaborators</dt><dd class="text-ink">{d.collaborators.join(', ')}</dd></div>}
+    </dl>
+    {d.themes.length > 0 && <div><p class="eyebrow mb-2">Themes</p><ul class="flex flex-wrap gap-2">{d.themes.map((t) => <li><Tag auto={t}>{t}</Tag></li>)}</ul></div>}
+  </Fragment>
+</DetailLayout>

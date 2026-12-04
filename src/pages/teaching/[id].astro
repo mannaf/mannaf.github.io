@@ -1,0 +1,58 @@
+---
+import { lastUpdated } from '@/lib/updated';
+import { getCollection, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import Text from '@/components/ui/Text.astro';
+import { isPublished, formatDate } from '@/lib/format';
+import { stripPlaceholders } from '@/lib/text';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses', isPublished);
+  const notes = await getCollection('notes', isPublished);
+  const resources = await getCollection('resources', isPublished);
+  const groups = await getCollection('student-groups', isPublished);
+  return courses.map((entry) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      notes: notes.filter((n) => n.data.course.id === entry.id).sort((a, b) => (a.data.lecture ?? a.data.order) - (b.data.lecture ?? b.data.order)),
+      resources: resources.filter((r) => r.data.course?.id === entry.id),
+      groups: groups.filter((g) => g.data.course?.id === entry.id),
+    },
+  }));
+}
+const { entry, notes, resources, groups } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+---
+<DetailLayout updated={lastUpdated(entry.filePath)} tone="amber" title={d.title} description={stripPlaceholders(d.summary)} eyebrow={d.institution} crumbs={[{ label: 'Teaching', href: '/teaching/' }, { label: d.title }]}>
+  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  <Content components={mdxComponents} />
+  <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
+  <h2>Lecture notes</h2>
+  {notes.length === 0 ? <p class="text-muted">Lecture notes for this course will be posted here.</p> : (
+    <ol class="not-prose divide-y divide-rule border-y border-rule">
+      {notes.map((n) => (
+        <li><a href={`/teaching/notes/${n.id}/`} class="grid gap-1 py-4 text-ink no-underline hover:text-accent sm:grid-cols-[90px_1fr]">
+          <span class="text-sm text-muted">{n.data.lecture ? `Lecture ${n.data.lecture}` : n.data.date ? formatDate(n.data.date, 'short') : ''}</span>
+          <span><span class="font-serif text-lg">{n.data.title}</span>{n.data.summary && <span class="block text-sm text-muted">{n.data.summary}</span>}</span>
+        </a></li>
+      ))}
+    </ol>
+  )}
+  {resources.length > 0 && (<><h2>Resources</h2><ul>{resources.map((r) => <li><a href={r.data.file ?? r.data.url} download={r.data.file ? '' : undefined}>{r.data.title}</a> — {r.data.summary}</li>)}</ul></>)}
+  {groups.length > 0 && (<><h2>Student groups</h2><ul>{groups.map((g) => <li><a href={`/groups/${g.id}/`}><Text value={g.data.name} /></a></li>)}</ul></>)}
+  <Fragment slot="aside">
+    <dl class="space-y-4">
+      <div><dt class="eyebrow mb-1">Institution</dt><dd class="text-ink">{d.institution}</dd></div>
+      {d.department && <div><dt class="eyebrow mb-1">Department</dt><dd class="text-ink">{d.department}</dd></div>}
+      {d.code && <div><dt class="eyebrow mb-1">Course code</dt><dd class="text-ink">{d.code}</dd></div>}
+      {d.level && <div><dt class="eyebrow mb-1">Level</dt><dd class="text-ink">{d.level}</dd></div>}
+      {d.term && <div><dt class="eyebrow mb-1">Term</dt><dd class="text-ink">{d.term}</dd></div>}
+      <div><dt class="eyebrow mb-1">Status</dt><dd class="text-ink">{d.status === 'current' ? 'Currently teaching' : 'Previously taught'}</dd></div>
+      {d.syllabus && <div><dt class="eyebrow mb-1">Syllabus</dt><dd><a href={d.syllabus} class="link-underline">Download</a></dd></div>}
+    </dl>
+  </Fragment>
+</DetailLayout>

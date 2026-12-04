@@ -1,0 +1,20 @@
+---
+/**
+ * Responsive portrait. Uses <name>-360 / <name>-720 (.webp + .jpg) when present
+ * (create them with `npm run images`), otherwise the single file in `src`.
+ */
+import { existsSync } from 'node:fs';
+interface Props { src: string; alt: string; sizes?: string; class?: string; priority?: boolean }
+const { src, alt, sizes = '(min-width: 1024px) 340px, 200px', class: cls = '', priority = false } = Astro.props;
+const base = src.replace(/\.(webp|jpe?g|png)$/i, '');
+const has = (w: number, ext: string) => existsSync(`public${base}-${w}.${ext}`);
+const widths = [360, 720].filter((w) => has(w, 'webp') && has(w, 'jpg'));
+const fallback = existsSync(`public${base}.jpg`) ? `${base}.jpg` : src;
+---
+<picture>
+  {widths.length > 0
+    ? <source type="image/webp" srcset={widths.map((w) => `${base}-${w}.webp ${w}w`).join(', ')} sizes={sizes} />
+    : src.endsWith('.webp') && <source type="image/webp" srcset={src} />}
+  <img src={fallback} srcset={widths.length ? widths.map((w) => `${base}-${w}.jpg ${w}w`).join(', ') : undefined} sizes={widths.length ? sizes : undefined}
+    alt={alt} width="720" height="960" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" class={cls} />
+</picture>

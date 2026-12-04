@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import NewsItem from '@/components/news/NewsItem.astro';
+import { isPublished } from '@/lib/format';
+
+export async function getStaticPaths() {
+  const news = (await getCollection('news', isPublished)).sort((a, b) => +b.data.date - +a.data.date);
+  const tags = [...new Set(news.flatMap((n) => n.data.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { tag, items: news.filter((n) => n.data.tags.includes(tag)) } }));
+}
+const { tag, items } = Astro.props;
+---
+<PageLayout tone="sky" searchable={false} title={`News: ${tag}`} eyebrow="News topic" intro={`${items.length} item${items.length === 1 ? '' : 's'} tagged “${tag}”.`}>
+  <ol class="divide-y divide-rule">{items.map((item) => <NewsItem item={item} level={2} />)}</ol>
+  <p class="mt-10"><a href="/news/" class="link-underline">← All news</a></p>
+</PageLayout>

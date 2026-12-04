@@ -1,0 +1,51 @@
+---
+/**
+ * Video from a YouTube/Vimeo link or a file in public/videos/.
+ * YouTube/Vimeo load only after the visitor clicks play (faster pages, no tracking before consent).
+ * Usage in .mdx: <Video url="https://youtu.be/XXXXXXXXXXX" title="Conference talk" />
+ */
+import { parseVideo } from '@/lib/video';
+interface Props { url: string; title?: string; caption?: string; poster?: string }
+const { url, title = 'Video', caption, poster } = Astro.props;
+const v = parseVideo(url);
+---
+<figure class="not-prose my-8">
+  {(v.kind === 'youtube' || v.kind === 'vimeo') && (
+    <div class="relative aspect-video overflow-hidden rounded-md border border-rule bg-tone-soft" data-video-embed={v.embed} data-video-title={title}>
+      {poster && <img src={poster} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />}
+      <button type="button" class="group absolute inset-0 flex flex-col items-center justify-center gap-3 text-ink" aria-label={`Play video: ${title}`}>
+        <span class="grid size-16 place-items-center rounded-full bg-tone text-white shadow-lg transition group-hover:scale-105 dark:text-paper">
+          <svg viewBox="0 0 24 24" class="ml-1 size-7" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+        <span class:list={['max-w-[80%] rounded px-2 py-1 text-center font-serif text-lg', poster ? 'bg-black/60 text-white' : '']}>{title}</span>
+        <span class:list={['text-xs', poster ? 'text-white/80' : 'text-muted']}>{v.kind === 'youtube' ? 'YouTube' : 'Vimeo'} · loads when you press play</span>
+      </button>
+    </div>
+  )}
+  {v.kind === 'file' && (
+    <video controls preload="metadata" poster={poster} class="aspect-video w-full rounded-md border border-rule bg-black">
+      <source src={v.src} type={v.type} />
+      <a href={v.src}>Download the video</a>
+    </video>
+  )}
+  {v.kind === 'link' && <a href={v.href} target="_blank" rel="noopener" class="link-underline">▶ {title}</a>}
+  {(caption || v.kind === 'youtube' || v.kind === 'vimeo') && (
+    <figcaption class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted">
+      <span>{caption}</span>
+      {(v.kind === 'youtube' || v.kind === 'vimeo') && <a href={v.watch} target="_blank" rel="noopener" class="link-underline text-xs">Open on {v.kind === 'youtube' ? 'YouTube' : 'Vimeo'} ↗</a>}
+    </figcaption>
+  )}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video-embed]').forEach((box) => {
+    const btn = box.querySelector('button');
+    if (!btn || btn.dataset.bound) return; btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = box.dataset.videoEmbed!; f.title = box.dataset.videoTitle ?? 'Video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.className = 'absolute inset-0 h-full w-full';
+      box.replaceChildren(f);
+    });
+  });
+</script>

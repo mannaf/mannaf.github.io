@@ -1,0 +1,24 @@
+---
+import { lastUpdated } from '@/lib/updated';
+import { getCollection, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import Tag from '@/components/ui/Tag.astro';
+import { isPublished, formatDate } from '@/lib/format';
+
+export async function getStaticPaths() {
+  return (await getCollection('news', isPublished)).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+---
+<DetailLayout updated={lastUpdated(entry.filePath)} tone="sky" title={d.title} description={d.summary} image={d.cover} eyebrow={formatDate(d.date)} crumbs={[{ label: 'News', href: '/news/' }, { label: formatDate(d.date, 'short') }]}>
+  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted">{d.summary}</p>
+  {d.cover && <img src={d.cover} alt={d.coverAlt ?? ''} class="not-prose mb-8 w-full rounded-md border border-rule object-cover" />}
+  <Content components={mdxComponents} />
+  <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
+  {d.link && <p><a href={d.link}>Read more →</a></p>}
+  <div class="not-prose mt-10 flex flex-wrap gap-2">{d.tags.map((t) => <Tag auto={t} href={`/news/tags/${t}/`}>{t}</Tag>)}</div>
+</DetailLayout>

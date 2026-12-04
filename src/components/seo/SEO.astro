@@ -1,0 +1,45 @@
+---
+import { SITE } from '@/lib/site';
+import { ogImageFor } from '@/lib/og';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // site path or absolute URL, 1200×630
+  type?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+}
+const { title, description = SITE.description, image: explicit, type = 'website', noindex = false } = Astro.props;
+// Explicit image (e.g. a news cover) > generated per-page image > site default
+const image = explicit ?? (await ogImageFor(Astro.url.pathname)) ?? '/images/og/default.png';
+// Keep descriptions within what search engines show (~70–160 characters).
+const desc = (() => {
+  let d = description.replace(/\[\[PLACEHOLDER:?\s*[^\]]*\]\]/g, '').replace(/\s+/g, ' ').trim();
+  if (d.length < 70) d = `${d ? d.replace(/[.\s]*$/, '. ') : ''}${SITE.title} — mathematics researcher and educator, Northern University of Bangladesh.`;
+  if (d.length > 160) d = d.slice(0, 157).replace(/\s+\S*$/, '') + '…';
+  return d;
+})();
+const fullTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — Mathematics, Nonlinear Dynamics & Complex Systems`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+---
+<title>{fullTitle}</title>
+<meta name="description" content={desc} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={desc} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={fullTitle} />
+<meta property="og:locale" content="en_GB" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={desc} />
+<meta name="twitter:image" content={imageUrl} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.title} — News`} href="/rss.xml" />

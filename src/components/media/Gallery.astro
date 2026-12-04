@@ -1,0 +1,47 @@
+---
+/** Photo grid with a click-to-enlarge viewer. Usage in .mdx: <Gallery images={[{ src: '/images/…', alt: '…', caption: '…' }]} /> */
+interface Img { src: string; alt: string; caption?: string }
+interface Props { images: Img[]; title?: string }
+const { images, title } = Astro.props;
+---
+{images.length > 0 && (
+  <section class="not-prose my-10" aria-label={title ?? 'Photo gallery'} data-gallery>
+    {title && <h2 class="mb-4 font-serif text-2xl">{title}</h2>}
+    <ul class:list={['grid gap-3', images.length === 1 ? 'grid-cols-1' : images.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3']}>
+      {images.map((img, i) => (
+        <li>
+          <button type="button" data-open={i} class="group block w-full overflow-hidden rounded-md border border-rule bg-surface" aria-label={`Enlarge: ${img.alt}`}>
+            <img src={img.src} alt={img.alt} loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+          </button>
+          {img.caption && <p class="mt-1.5 text-xs text-muted">{img.caption}</p>}
+        </li>
+      ))}
+    </ul>
+    <dialog class="m-auto max-h-[92vh] max-w-[92vw] rounded-md bg-surface p-0 backdrop:bg-black/80">
+      <figure class="relative">
+        <img data-full src="" alt="" class="max-h-[80vh] w-auto object-contain" />
+        <figcaption data-cap class="px-4 py-3 text-sm text-muted"></figcaption>
+        <button type="button" data-close class="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-black/60 text-white" aria-label="Close">✕</button>
+        <button type="button" data-prev class="absolute left-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white" aria-label="Previous image">‹</button>
+        <button type="button" data-next class="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white" aria-label="Next image">›</button>
+      </figure>
+    </dialog>
+    <script type="application/json" data-images set:html={JSON.stringify(images)} />
+  </section>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    if (g.dataset.bound) return; g.dataset.bound = '1';
+    const imgs: { src: string; alt: string; caption?: string }[] = JSON.parse(g.querySelector('[data-images]')!.textContent || '[]');
+    const dlg = g.querySelector('dialog')!; const full = dlg.querySelector<HTMLImageElement>('[data-full]')!; const cap = dlg.querySelector('[data-cap]')!;
+    let i = 0;
+    const show = (n: number) => { i = (n + imgs.length) % imgs.length; full.src = imgs[i].src; full.alt = imgs[i].alt; cap.textContent = imgs[i].caption ?? imgs[i].alt; };
+    g.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) => b.addEventListener('click', () => { show(Number(b.dataset.open)); dlg.showModal(); }));
+    dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-prev]')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('[data-next]')!.addEventListener('click', () => show(i + 1));
+    dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    const hidePager = imgs.length < 2; dlg.querySelectorAll<HTMLElement>('[data-prev],[data-next]').forEach((el) => (el.hidden = hidePager));
+  });
+</script>

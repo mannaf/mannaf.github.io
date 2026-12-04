@@ -1,0 +1,56 @@
+---
+/**
+ * Search pop-up (Pagefind). Opens from any [data-search-open] link, Ctrl/⌘+K or "/".
+ * The search library loads only on first open. Without JavaScript, links go to /search/.
+ */
+---
+<dialog id="search-dialog" aria-label="Search the site"
+  class="tone-sky m-0 mx-auto mt-[8vh] w-[min(720px,calc(100vw-2rem))] max-h-[80vh] overflow-hidden rounded-xl border border-rule bg-surface p-0 text-ink shadow-[0_30px_80px_-20px_rgb(0_0_0/0.45)] backdrop:bg-black/40 backdrop:backdrop-blur-sm">
+  <div class="stripe-palette h-1 w-full" aria-hidden="true"></div>
+  <div class="flex items-center justify-between px-5 pt-4">
+    <p class="eyebrow flex items-center gap-2 !text-tone"><span class="inline-block size-2 rounded-full bg-tone" aria-hidden="true"></span>Search</p>
+    <div class="flex items-center gap-3 text-xs text-muted">
+      <kbd class="rounded border border-rule px-1.5 py-0.5 font-sans">Esc</kbd>
+      <button type="button" data-search-close class="grid size-8 place-items-center rounded-full hover:bg-tone-soft" aria-label="Close search">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+  </div>
+  <div id="search-modal-ui" class="pagefind-academic max-h-[calc(80vh-4rem)] overflow-y-auto px-5 pb-5 pt-2"></div>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('search-dialog') as HTMLDialogElement;
+  let loaded: Promise<void> | null = null;
+  const load = () =>
+    (loaded ??= new Promise<void>((resolve, reject) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/pagefind/pagefind-ui.css'; document.head.append(css);
+      const js = document.createElement('script'); js.src = '/pagefind/pagefind-ui.js';
+      js.onload = () => {
+        // @ts-expect-error — global from pagefind-ui.js
+        new window.PagefindUI({ element: '#search-modal-ui', showSubResults: true, showImages: false, resetStyles: false, autofocus: true });
+        const label = () => document.querySelector('#search-modal-ui .pagefind-ui__search-input')?.setAttribute('aria-label', 'Search the site');
+        label(); setTimeout(label, 300);
+        resolve();
+      };
+      js.onerror = () => reject();
+      document.head.append(js);
+    }).catch(() => {
+      document.getElementById('search-modal-ui')!.innerHTML =
+        '<p style="color:var(--muted);padding:1rem 0">Search is available on the published site (it is built with <code>npm run build</code>).</p>';
+    }));
+  const open = () => {
+    const menu = document.getElementById('mobile-menu');
+    if (menu && !menu.hidden) { menu.hidden = true; document.body.style.overflow = ''; }
+    if (!dlg.open) dlg.showModal();
+    load().then(() => dlg.querySelector<HTMLInputElement>('.pagefind-ui__search-input')?.focus());
+  };
+  document.querySelectorAll<HTMLAnchorElement>('[data-search-open]').forEach((a) =>
+    a.addEventListener('click', (e) => { e.preventDefault(); open(); }));
+  dlg.querySelector('[data-search-close]')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  document.addEventListener('keydown', (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || (e.target as HTMLElement).isContentEditable;
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); open(); }
+  });
+</script>
