@@ -1,0 +1,16 @@
+---
+# Copy to src/content/teaching/notes/<course-id>/<nn-topic>.mdx
+title: "Lecture 1 — First-order ODEs"
+course: <course-id>            # must match a file name in teaching/courses (without .md)
+lecture: 1
+date: 2026-01-15
+summary: "Separable and linear first-order equations."
+# pdf: /files/notes/<course-id>/lecture-01.pdf
+draft: false
+---
+
+Inline maths: $y' + p(x)y = q(x)$.
+
+$$
+y(x) = e^{-\int p\,dx}\left(\int q\,e^{\int p\,dx}\,dx + C\right)
+$$

@@ -1,0 +1,35 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { byOrder, isPublished } from '@/lib/format';
+
+const resources = (await getCollection('resources', isPublished)).sort(byOrder);
+const label: Record<string, string> = { pdf: 'Documents', notes: 'Notes', slides: 'Slides', dataset: 'Datasets', code: 'Code', video: 'Videos', link: 'Links' };
+const groups = Object.entries(Object.groupBy(resources, (r) => r.data.type));
+const courseTitle = async (r: (typeof resources)[number]) => (r.data.course ? (await getEntry(r.data.course))?.data.title : undefined);
+const titles = new Map(await Promise.all(resources.map(async (r) => [r.id, await courseTitle(r)] as const)));
+---
+<PageLayout tone="amber" title="Resources" eyebrow="Teaching" intro="Lecture material, slides, datasets and links for students.">
+  {resources.length === 0 ? <EmptyState what="resources" /> : groups.map(([type, list], i) => (
+    <section class="mb-16" aria-labelledby={`r-${type}`}>
+      <SectionHeader number={String(i + 1).padStart(2, '0')} label={label[type] ?? type} title={label[type] ?? type} id={`r-${type}`} />
+      <ul class="divide-y divide-rule">
+        {list!.map((r) => (
+          <li class="flex flex-col gap-2 py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+            <div>
+              <p class="font-serif text-lg text-ink">{r.data.title}</p>
+              <p class="mt-1 text-sm text-muted">{r.data.summary}</p>
+              <ul class="mt-2 flex flex-wrap gap-2">{titles.get(r.id) && <li><Tag href={`/teaching/${r.data.course!.id}/`}>{titles.get(r.id)}</Tag></li>}{r.data.topics.map((t) => <li><Tag auto={t}>{t}</Tag></li>)}</ul>
+            </div>
+            <a href={r.data.file ?? r.data.url} {...(r.data.file ? { download: '' } : { target: '_blank', rel: 'noopener' })} class="shrink-0 text-sm font-medium link-underline">
+              {r.data.file ? 'Download' : 'Open'} {r.data.file ? `(${r.data.file.split('.').pop()?.toUpperCase()})` : '↗'}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</PageLayout>

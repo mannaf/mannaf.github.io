@@ -1,0 +1,47 @@
+---
+import CoverImage from '@/components/media/CoverImage.astro';
+import { lastUpdated } from '@/lib/updated';
+import { getCollection, getEntries, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import Text from '@/components/ui/Text.astro';
+import PubItem from '@/components/publications/PubItem.astro';
+import MemberList from '@/components/mentoring/MemberList.astro';
+import PersonCard from '@/components/lab/PersonCard.astro';
+import { resolvePeople } from '@/lib/people';
+import { isPublished } from '@/lib/format';
+import { stripPlaceholders } from '@/lib/text';
+
+export async function getStaticPaths() {
+  return (await getCollection('teams', isPublished)).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const people = await resolvePeople(d.people);
+const projects = (await getEntries(d.projects)).filter(Boolean).filter(isPublished);
+const pubs = (await getEntries(d.publications)).filter(Boolean).filter(isPublished).sort((a, b) => b.data.year - a.data.year);
+const title = stripPlaceholders(d.name);
+---
+<DetailLayout updated={lastUpdated(entry.filePath)} tone="green" title={title} description={stripPlaceholders(d.summary)} image={d.cover} eyebrow="Research team" crumbs={[{ label: 'Mannaf Lab', href: '/lab/' }, { label: 'Research Teams', href: '/teams/' }, { label: title }]}>
+  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  {d.cover && <CoverImage src={d.cover} alt={d.coverAlt} class="rounded-md" />}
+  <Content components={mdxComponents} />
+  <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
+  {d.objectives.length > 0 && (<><h2>Objectives</h2><ul>{d.objectives.map((o) => <li><Text value={o} /></li>)}</ul></>)}
+  {(people.length > 0 || d.members.some((m) => m.public)) && (<><h2>Members</h2>
+    {people.length > 0 && <div class="not-prose grid gap-4 sm:grid-cols-2">{people.map(({ person, role }) => <PersonCard person={person} role={role} compact />)}</div>}
+    {d.members.some((m) => m.public) && <div class="not-prose mt-4"><MemberList members={d.members} /></div>}</>)}
+  {projects.length > 0 && (<><h2>Projects</h2><ul>{projects.map((r) => <li><a href={`/research/${r.id}/`}>{r.data.title}</a> — {r.data.summary}</li>)}</ul></>)}
+  {pubs.length > 0 && (<><h2>Publications</h2><ol class="not-prose space-y-3">{pubs.map((p) => <PubItem pub={p} />)}</ol></>)}
+  {d.participation && (<><h2>How to join</h2><p><Text value={d.participation} /></p></>)}
+  <Fragment slot="aside">
+    <dl class="space-y-4">
+      <div><dt class="eyebrow mb-1">Area</dt><dd class="text-ink"><Text value={d.area} /></dd></div>
+      <div><dt class="eyebrow mb-1">Status</dt><dd class="capitalize text-ink">{d.status}</dd></div>
+      {d.founded && <div><dt class="eyebrow mb-1">Founded</dt><dd class="text-ink">{d.founded}</dd></div>}
+      <div><dt class="eyebrow mb-1">Members</dt><dd class="text-ink">{d.members.filter((m) => m.public).length || '—'}</dd></div>
+    </dl>
+  </Fragment>
+</DetailLayout>

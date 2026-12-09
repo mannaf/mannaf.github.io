@@ -1,0 +1,39 @@
+---
+import { lastUpdated } from '@/lib/updated';
+/** Lecture note: /teaching/notes/<course-id>/<note>/ */
+import { getCollection, getEntry, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import { isPublished, formatDate } from '@/lib/format';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', isPublished);
+  return notes.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const course = await getEntry(d.course);
+const { Content } = await render(entry);
+const siblings = (await getCollection('notes', (n) => isPublished(n) && n.data.course.id === d.course.id))
+  .sort((a, b) => (a.data.lecture ?? a.data.order) - (b.data.lecture ?? b.data.order));
+const i = siblings.findIndex((s) => s.id === entry.id);
+const prev = siblings[i - 1], next = siblings[i + 1];
+---
+<DetailLayout updated={lastUpdated(entry.filePath)} tone="amber" title={d.title} description={d.summary} eyebrow={course?.data.title}
+  crumbs={[{ label: 'Teaching', href: '/teaching/' }, { label: course?.data.title ?? 'Course', href: `/teaching/${d.course.id}/` }, { label: d.lecture ? `Lecture ${d.lecture}` : d.title }]}>
+  {d.summary && <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted">{d.summary}</p>}
+  <Content components={mdxComponents} />
+  <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
+  <nav class="not-prose mt-14 flex justify-between gap-4 border-t border-rule pt-6 text-sm" aria-label="Lecture navigation">
+    {prev ? <a href={`/teaching/notes/${prev.id}/`} class="link-underline">← {prev.data.title}</a> : <span></span>}
+    {next && <a href={`/teaching/notes/${next.id}/`} class="link-underline text-right">{next.data.title} →</a>}
+  </nav>
+  <Fragment slot="aside">
+    <dl class="space-y-4">
+      {d.lecture && <div><dt class="eyebrow mb-1">Lecture</dt><dd class="text-ink">{d.lecture}</dd></div>}
+      {d.date && <div><dt class="eyebrow mb-1">Date</dt><dd class="text-ink">{formatDate(d.date)}</dd></div>}
+      {d.pdf && <div><dt class="eyebrow mb-1">PDF</dt><dd><a href={d.pdf} download class="link-underline">Download notes</a></dd></div>}
+    </dl>
+  </Fragment>
+</DetailLayout>

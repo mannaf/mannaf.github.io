@@ -1,0 +1,32 @@
+---
+/** Principal investigator — generated from src/content/profile/profile.md (no duplicate data). */
+import { render } from 'astro:content';
+import { getProfile, profileLinkLabels } from '@/lib/site';
+import ProfilePhoto from '@/components/ui/ProfilePhoto.astro';
+import Tag from '@/components/ui/Tag.astro';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const profile = await getProfile();
+const p = profile.data;
+const { Content: Bio } = await render(profile);
+const current = p.positions.find((x) => x.current);
+const links = Object.entries(p.links).filter(([, v]) => v) as [string, string][];
+---
+<article class="grid gap-8 rounded-xl border border-rule bg-surface p-6 sm:p-8 md:grid-cols-[220px_minmax(0,1fr)]" aria-labelledby="pi-name">
+  {p.photo && <ProfilePhoto src={p.photo} alt={p.photoAlt ?? p.name} sizes="220px" class="aspect-[3/4] w-40 rounded-lg object-cover md:w-full" />}
+  <div>
+    <p class="eyebrow !text-tone">Principal Investigator</p>
+    <h2 id="pi-name" class="mt-2 text-3xl">{p.name}</h2>
+    {current && <p class="mt-1 text-ink">{current.title}{current.department && `, ${current.department}`}</p>}
+    {current && <p class="text-muted">{current.institution}</p>}
+    {compact
+      ? <p class="mt-4 text-muted">{p.tagline}</p>
+      : <div class="prose-academic mt-5 max-w-(--container-prose)"><Bio /></div>}
+    <ul class="mt-5 flex flex-wrap gap-2">{p.researchInterests.slice(0, compact ? 5 : 20).map((r) => <li><Tag auto={r}>{r}</Tag></li>)}</ul>
+    <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      {links.map(([k, href]) => <li><a href={href} target="_blank" rel="me noopener" class="link-underline">{profileLinkLabels[k] ?? k}</a></li>)}
+      <li><a href={`mailto:${p.email}`} class="link-underline">{p.email}</a></li>
+      {compact && <li><a href="/lab/people/" class="link-underline font-medium">Full profile and team →</a></li>}
+    </ul>
+  </div>
+</article>

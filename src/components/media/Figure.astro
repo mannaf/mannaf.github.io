@@ -1,0 +1,9 @@
+---
+/** Image with optional caption. Usage in .mdx: <Figure src="/images/news/x.jpg" alt="…" caption="…" /> */
+interface Props { src: string; alt: string; caption?: string; wide?: boolean }
+const { src, alt, caption, wide = false } = Astro.props;
+---
+<figure class:list={['not-prose my-8', wide && 'lg:-mx-16']}>
+  <img src={src} alt={alt} loading="lazy" decoding="async" class="w-full rounded-md border border-rule bg-surface object-cover" />
+  {caption && <figcaption class="mt-2 border-l-2 border-tone pl-3 text-sm text-muted">{caption}</figcaption>}
+</figure>

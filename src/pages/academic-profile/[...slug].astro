@@ -1,0 +1,109 @@
+---
+/**
+ * /academic-profile/ — content depends on ACADEMIC_PROFILE.profileMode (src/data/academic-profile.ts).
+ * In 'hidden' mode getStaticPaths returns nothing, so no page is built at all.
+ */
+import { getCollection, render } from 'astro:content';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import Tag from '@/components/ui/Tag.astro';
+import Text from '@/components/ui/Text.astro';
+import Card from '@/components/ui/Card.astro';
+import Timeline from '@/components/ui/Timeline.astro';
+import PubItem from '@/components/publications/PubItem.astro';
+import TalkList from '@/components/research/TalkList.astro';
+import { getProfile, profileLinkLabels } from '@/lib/site';
+import { personSchema } from '@/lib/schema';
+import { byOrder, isPublished } from '@/lib/format';
+import { ACADEMIC_PROFILE, MODES, profileActive } from '@/data/academic-profile';
+import 'katex/dist/katex.min.css';
+
+export function getStaticPaths() {
+  return profileActive ? [{ params: { slug: undefined } }] : [];
+}
+const mode = ACADEMIC_PROFILE.profileMode as Exclude<typeof ACADEMIC_PROFILE.profileMode, 'hidden'>;
+const info = MODES[mode];
+const { data: p } = await getProfile();
+const text = (await getCollection('academic-profile')).find((e) => e.data.mode === mode);
+const Statement = text ? (await render(text)).Content : null;
+const pubs = (await getCollection('publications', isPublished)).sort((a, b) => b.data.year - a.data.year);
+const selected = pubs.filter((x) => x.data.featured);
+const projects = (await getCollection('research', isPublished)).sort(byOrder);
+const current = p.positions.filter((x) => x.current);
+const links = Object.entries(p.links).filter(([, v]) => v) as [string, string][];
+const timeline = (items: typeof p.education) => items.map((e) => ({ period: [e.start, e.end].filter(Boolean).join(' – '), title: e.degree, subtitle: e.institution, detail: e.result, points: e.thesis ? [`Thesis: ${e.thesis}`] : [] }));
+const positions = p.positions.map((x) => ({ period: `${x.start} – ${x.current ? 'Present' : x.end}`, title: x.title, subtitle: [x.department, x.institution].filter(Boolean).join(', '), points: x.duties, current: x.current }));
+let n = 0; const num = () => String(++n).padStart(2, '0');
+---
+<PageLayout tone="rose" title={info.heading} eyebrow={info.eyebrow} intro={info.intro}>
+  <JsonLd slot="head" data={personSchema(p)} />
+
+  <!-- Summary card -->
+  <div class="grid gap-6 rounded-md border border-rule bg-surface p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+    <div>
+      {mode === 'phd-applicant' && <><p class="eyebrow">Seeking</p><p class="mt-2 font-serif text-2xl leading-snug">{p.openTo}</p></>}
+      {mode !== 'phd-applicant' && current[0] && <><p class="eyebrow">Current position</p><p class="mt-2 font-serif text-2xl leading-snug">{current[0].title}</p><p class="text-muted">{[current[0].department, current[0].institution].filter(Boolean).join(', ')}</p></>}
+      {text?.data.intro && <p class="mt-3 text-muted"><Text value={text.data.intro} /></p>}
+    </div>
+    <div class="flex flex-wrap gap-3">
+      {p.cv ? <Button href={p.cv} variant="primary" download>Download CV</Button> : <Button href="/contact/" variant="primary">Request CV</Button>}
+      {p.researchStatement && mode === 'phd-applicant' && <Button href={p.researchStatement} download>Research statement (PDF)</Button>}
+      <Button href={`mailto:${p.email}`} variant="ghost">Email me</Button>
+    </div>
+  </div>
+
+  <section class="mt-16" aria-labelledby="focus-h">
+    <SectionHeader number={num()} label="Focus" title="Research interests" id="focus-h" />
+    <ul class="flex flex-wrap gap-2">{p.researchInterests.map((r) => <li><Tag auto={r}>{r}</Tag></li>)}</ul>
+  </section>
+
+  {Statement && (
+    <section class="mt-20" aria-labelledby="stmt-h">
+      <SectionHeader number={num()} label="Statement" title={text!.data.title} id="stmt-h" />
+      <div class="prose-academic max-w-(--container-prose)"><Statement /></div>
+    </section>
+  )}
+
+  {mode === 'phd-applicant' && (
+    <section class="mt-20" aria-labelledby="edu-h">
+      <SectionHeader number={num()} label="Background" title="Academic background" id="edu-h" href="/about/" linkText="Full biography" />
+      <Timeline items={timeline(p.education)} />
+    </section>
+  )}
+
+  <section class="mt-20" aria-labelledby="exp-h">
+    <SectionHeader number={num()} label="Experience" title={mode === 'phd-applicant' ? 'Research and academic experience' : 'Positions'} id="exp-h" />
+    <Timeline items={positions} />
+  </section>
+
+  {projects.length > 0 && (
+    <section class="mt-20" aria-labelledby="proj-h">
+      <SectionHeader number={num()} label="Research" title="Research projects" id="proj-h" href="/research/" linkText="Research" />
+      <div class="grid gap-6 md:grid-cols-2">{projects.map((r) => <Card tone="indigo" href={`/research/${r.id}/`} eyebrow={r.data.status === 'ongoing' ? 'Ongoing' : 'Project'} title={r.data.title} summary={r.data.summary} />)}</div>
+    </section>
+  )}
+
+  {(mode === 'phd-applicant' ? selected : selected.length ? selected : pubs.slice(0, 5)).length > 0 && (
+    <section class="mt-20" aria-labelledby="pubs-h">
+      <SectionHeader number={num()} label="Publications" title={mode === 'phd-applicant' ? 'Selected publications (first author)' : 'Selected publications'} id="pubs-h" href="/publications/" linkText={`All ${pubs.length} publications`} />
+      <ol class="space-y-3">{(mode === 'phd-applicant' ? selected : selected.length ? selected : pubs.slice(0, 5)).map((pub) => <PubItem pub={pub} cite />)}</ol>
+    </section>
+  )}
+
+  {p.talks.length > 0 && (
+    <section class="mt-20" aria-labelledby="talks-h">
+      <SectionHeader number={num()} label="Presentations" title="Conference presentations" id="talks-h" />
+      <TalkList talks={p.talks} />
+    </section>
+  )}
+
+  <section class="mt-20 rounded-md border border-rule bg-surface p-6 sm:p-8" aria-labelledby="links-h">
+    <h2 id="links-h" class="eyebrow">Academic profiles and contact</h2>
+    <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+      {links.map(([k, href]) => <li><a href={href} target="_blank" rel="me noopener" class="link-underline">{profileLinkLabels[k] ?? k} ↗</a></li>)}
+      <li><a href={`mailto:${p.email}`} class="link-underline">{p.email}</a></li>
+    </ul>
+  </section>
+</PageLayout>

@@ -1,0 +1,58 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import PubItem from '@/components/publications/PubItem.astro';
+import NewsItem from '@/components/news/NewsItem.astro';
+import Text from '@/components/ui/Text.astro';
+import { mdxComponents } from '@/components/media';
+import { allEvents, TYPE_LABEL, dateRange, timeRange, isUpcoming, lastDay } from '@/lib/events';
+import { isPublished } from '@/lib/format';
+import { stripPlaceholders } from '@/lib/text';
+
+export async function getStaticPaths() {
+  const { list } = await allEvents();
+  const news = await getCollection('news', isPublished);
+  const albums = await getCollection('gallery', isPublished);
+  return list.map((event) => ({ params: { id: event.id }, props: {
+    event,
+    news: news.filter((n) => n.data.event?.id === event.id).sort((a, b) => +b.data.date - +a.data.date),
+    // photos added later as a gallery album that points to this event (event: <id>)
+    extraPhotos: albums.filter((a) => a.data.event?.id === event.id).flatMap((a) => a.data.photos.map((p) => ({ ...p, credit: p.credit ?? a.data.credit }))),
+  } }));
+}
+const { event, news, extraPhotos } = Astro.props;
+const d = event.data;
+const { Content } = await render(event);
+const upcoming = isUpcoming(event);
+const research = (await getEntries(d.research)).filter(Boolean).filter(isPublished);
+const pubs = (await getEntries(d.publications)).filter(Boolean).filter(isPublished);
+const title = stripPlaceholders(d.title);
+---
+<DetailLayout tone="indigo" title={title} description={stripPlaceholders(d.summary)} image={d.poster} eyebrow={TYPE_LABEL[d.type]}
+  crumbs={[{ label: 'Mannaf Lab', href: '/lab/' }, { label: 'Events', href: '/lab/events/' }, { label: title }]}>
+  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  {d.poster && <img src={d.poster} alt={d.posterAlt ?? `Poster: ${title}`} class="not-prose mb-8 w-full max-w-md rounded-md border border-rule" />}
+  <Content components={mdxComponents} />
+  <MediaBlock videos={d.videos} gallery={[...d.gallery, ...extraPhotos].filter((p) => !p.people || p.peopleConsent)} />
+  {research.length > 0 && (<><h2>Related research</h2><ul>{research.map((r) => <li><a href={`/research/${r.id}/`}>{r.data.title}</a></li>)}</ul></>)}
+  {pubs.length > 0 && (<><h2>Related publications</h2><ol class="not-prose space-y-3">{pubs.map((p) => <PubItem pub={p} />)}</ol></>)}
+  {news.length > 0 && (<><h2>Announcements</h2><ol class="not-prose divide-y divide-rule">{news.map((n) => <NewsItem item={n} />)}</ol></>)}
+  <Fragment slot="aside">
+    <dl class="space-y-4" data-end={lastDay(event)}>
+      <div><dt class="eyebrow mb-1">When</dt><dd class="text-ink">{dateRange(event)}{timeRange(event) && <><br />{timeRange(event)}</>}</dd></div>
+      {d.venue && <div><dt class="eyebrow mb-1">Venue</dt><dd class="text-ink">{d.venue}</dd></div>}
+      {d.online && <div><dt class="eyebrow mb-1">Online</dt><dd><a href={d.online} target="_blank" rel="noopener" class="link-underline">Join link ↗</a></dd></div>}
+      <div><dt class="eyebrow mb-1">Type</dt><dd class="text-ink">{TYPE_LABEL[d.type]}</dd></div>
+      {d.speakers.length > 0 && <div><dt class="eyebrow mb-1">Speakers</dt><dd class="text-ink">{d.speakers.join(', ')}</dd></div>}
+      {d.organizers.length > 0 && <div><dt class="eyebrow mb-1">Organizers</dt><dd class="text-ink">{d.organizers.join(', ')}</dd></div>}
+      {upcoming && d.registration && <div data-registration><dt class="eyebrow mb-1">Registration</dt><dd><a href={d.registration} target="_blank" rel="noopener" class="link-underline font-medium">Register ↗</a></dd></div>}
+    </dl>
+  </Fragment>
+</DetailLayout>
+<script>
+  // Hide the registration link once the event has finished (the page may have been built earlier).
+  const dl = document.querySelector<HTMLElement>('[data-end]');
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+  if (dl && (dl.dataset.end ?? '') < today) document.querySelectorAll('[data-registration]').forEach((el) => el.remove());
+</script>

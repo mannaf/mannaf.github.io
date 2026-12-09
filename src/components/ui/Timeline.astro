@@ -1,0 +1,18 @@
+---
+/** Vertical timeline for positions/education. */
+interface Item { period: string; title: string; subtitle?: string; detail?: string; points?: string[]; current?: boolean }
+interface Props { items: Item[] }
+const { items } = Astro.props;
+---
+<ol class="relative space-y-8 border-l border-rule pl-6">
+  {items.map((it) => (
+    <li class="reveal relative">
+      <span class:list={['absolute -left-[calc(1.5rem+5.5px)] top-[0.4rem] size-3 rounded-full border-2', it.current ? 'border-accent bg-accent ring-4 ring-accent-soft' : 'border-muted/60 bg-paper']} aria-hidden="true"></span>
+      <p class="text-sm text-muted">{it.period}</p>
+      <h3 class="mt-1 font-serif text-xl font-medium leading-snug text-ink">{it.title}</h3>
+      {it.subtitle && <p class="mt-0.5 text-[0.95rem] text-ink">{it.subtitle}</p>}
+      {it.detail && <p class="mt-1 text-sm text-muted">{it.detail}</p>}
+      {it.points && it.points.length > 0 && <ul class="mt-2 list-disc space-y-1 pl-5 text-[0.95rem] text-muted marker:text-rule">{it.points.map((pt) => <li>{pt}</li>)}</ul>}
+    </li>
+  ))}
+</ol>

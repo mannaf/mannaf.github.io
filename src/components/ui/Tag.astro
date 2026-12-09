@@ -1,0 +1,11 @@
+---
+/** Small pill. Colour: explicit `tone`, or `auto` (stable colour from the label text), or the surrounding tone. */
+import { toneFor, type Tone } from '@/lib/tone';
+interface Props { href?: string; class?: string; tone?: Tone; auto?: string }
+const { href, class: cls = '', tone, auto } = Astro.props;
+const t = tone ?? (auto ? toneFor(auto) : undefined);
+const base = 'inline-flex items-center rounded-full bg-tone-soft px-3 py-1 text-xs font-medium text-tone no-underline';
+---
+{href
+  ? <a href={href} class:list={[base, t && `tone-${t}`, 'transition hover:brightness-95', cls]}><slot /></a>
+  : <span class:list={[base, t && `tone-${t}`, cls]}><slot /></span>}

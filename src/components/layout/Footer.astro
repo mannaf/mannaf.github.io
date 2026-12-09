@@ -1,0 +1,37 @@
+---
+import { footerGroups } from '@/data/navigation';
+import { getProfile, profileLinkLabels } from '@/lib/site';
+import { BUILD_DATE } from '@/lib/updated';
+const { data: p } = await getProfile();
+const links = Object.entries(p.links).filter(([, v]) => v) as [string, string][];
+const year = new Date().getFullYear();
+---
+<footer class="mt-auto bg-footer text-footer-ink">
+  <div class="stripe-palette h-1 w-full opacity-90" aria-hidden="true"></div>
+  <div class="container-page grid gap-10 py-14 text-sm md:grid-cols-[1fr_1.6fr] lg:grid-cols-[1.1fr_2fr_0.9fr]">
+    <div>
+      <p class="font-serif text-xl text-white">{p.name}</p>
+      <p class="mt-2 max-w-sm opacity-75">{p.headline}</p>
+      <p class="mt-4"><a href={`mailto:${p.email}`} class="link-underline text-footer-ink">{p.email}</a></p>
+      {p.altEmail && <p class="mt-1"><a href={`mailto:${p.altEmail}`} class="link-underline text-footer-ink">{p.altEmail}</a></p>}
+    </div>
+    <nav aria-label="Footer" id="site-nav" class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+      {footerGroups.map((g) => (
+        <div>
+          <p class="mb-3 text-xs font-medium uppercase tracking-[0.08em] opacity-60">{g.title}</p>
+          <ul class="space-y-2">{g.links.map((l) => <li><a href={l.href} class="inline-block py-0.5 text-footer-ink no-underline opacity-90 transition hover:opacity-100 hover:underline">{l.label}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+    <div>
+      <p class="mb-4 text-xs font-medium uppercase tracking-[0.08em] opacity-60">Academic profiles</p>
+      <ul class="space-y-2">
+        {links.map(([k, href]) => <li><a href={href} class="text-footer-ink no-underline opacity-90 transition hover:opacity-100 hover:underline" rel="me noopener" target="_blank">{profileLinkLabels[k] ?? k}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+      </ul>
+    </div>
+  </div>
+  <div class="container-page flex flex-col gap-2 border-t border-white/10 py-6 text-xs opacity-75 sm:flex-row sm:justify-between">
+    <p>© {year} {p.name}</p>
+    <p>Site last updated <time datetime={BUILD_DATE.toISOString()}>{BUILD_DATE.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' })}</time> · Built with Astro · Hosted on GitHub Pages</p>
+  </div>
+</footer>

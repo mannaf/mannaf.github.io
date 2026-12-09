@@ -1,0 +1,62 @@
+---
+/**
+ * /lab/gallery/ — Lab life: photos grouped by year, then by event or album, with category filters.
+ * Built only when there are enough photos (GALLERY in src/data/lab.ts); until then photos show on their event pages.
+ */
+import LabLayout from '@/layouts/LabLayout.astro';
+import Gallery from '@/components/media/Gallery.astro';
+import { galleryInfo } from '@/lib/gallery';
+import { formatDate } from '@/lib/format';
+import { LAB } from '@/data/lab';
+
+export async function getStaticPaths() {
+  return (await galleryInfo()).pageActive ? [{ params: { slug: undefined } }] : [];
+}
+const { albums, count } = await galleryInfo();
+const years = [...new Set(albums.map((a) => a.year))];
+const categories = [...new Map(albums.map((a) => [a.category, a.categoryLabel])).entries()];
+const chip = 'rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper';
+---
+<LabLayout title="Gallery" eyebrow="Mannaf Lab" intro="Photos from Mannaf Lab events, visits and everyday research life.">
+  <div class="mb-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-b border-rule pb-6">
+    <p class="text-sm text-muted"><span class="font-medium text-ink">{count}</span> {count === 1 ? 'photo' : 'photos'} · {albums.length} {albums.length === 1 ? 'album' : 'albums'}{years.length > 1 && <> · {years.map((y, i) => <>{i > 0 && ' · '}<a href={`#y${y}`} class="link-underline inline-block py-1 text-tone">{y}</a></>)}</>}</p>
+    {categories.length > 1 && (
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter photos by category" data-gallery-filter>
+        <button type="button" data-cat="" aria-pressed="true" class={chip}>All</button>
+        {categories.map(([c, label]) => <button type="button" data-cat={c} aria-pressed="false" class={chip}>{label}</button>)}
+      </div>
+    )}
+  </div>
+
+  {years.map((y) => (
+    <section class="mb-20 last:mb-0" aria-labelledby={`y${y}-h`} id={`y${y}`} data-year>
+      <h2 id={`y${y}-h`} class="flex items-baseline gap-3 text-4xl text-tone">{y}<span class="font-sans text-sm font-normal text-muted">{albums.filter((a) => a.year === y).reduce((n, a) => n + a.photos.length, 0)} photos</span></h2>
+      <div class="mt-8 space-y-14">
+        {albums.filter((a) => a.year === y).map((a) => (
+          <article id={a.key} data-album data-category={a.category} aria-labelledby={`${a.key}-h`}>
+            <header class="mb-5 grid gap-x-8 gap-y-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline">
+              <h3 id={`${a.key}-h`} class="font-serif text-2xl leading-snug">{a.href ? <a href={a.href} class="link-quiet">{a.title}</a> : a.title}</h3>
+              <p class="text-sm text-muted md:text-right"><time datetime={a.date.toISOString().slice(0, 10)}>{formatDate(a.date)}</time> · {a.eventType ?? a.categoryLabel} · {a.photos.length} {a.photos.length === 1 ? 'photo' : 'photos'}</p>
+              {a.summary && <p class="max-w-3xl text-[0.95rem] text-muted md:col-span-2">{a.summary}</p>}
+            </header>
+            <Gallery images={a.photos} label={`Photos: ${a.title}`} captions={false} max={6} class="" />
+            {a.href && <p class="mt-3 text-sm"><a href={a.href} class="link-underline inline-block py-1 font-medium text-tone">About this event <span aria-hidden="true">→</span></a></p>}
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+  <p class="mt-16 border-t border-rule pt-6 text-xs text-muted">Photos are published with the permission of the people shown. To ask for a photo to be removed, email <a href={`mailto:${LAB.contactEmail}?subject=${encodeURIComponent('Gallery photo')}`} class="link-underline">{LAB.contactEmail}</a>.</p>
+</LabLayout>
+
+<script>
+  const bar = document.querySelector('[data-gallery-filter]');
+  bar?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-cat]');
+    if (!btn) return;
+    const cat = btn.dataset.cat;
+    bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll<HTMLElement>('[data-album]').forEach((a) => (a.hidden = !!cat && a.dataset.category !== cat));
+    document.querySelectorAll<HTMLElement>('[data-year]').forEach((y) => (y.hidden = !y.querySelector('[data-album]:not([hidden])')));
+  });
+</script>

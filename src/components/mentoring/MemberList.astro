@@ -1,0 +1,21 @@
+---
+/** Privacy-aware member list: only public members; photo/link only with consent (enforced by schema). */
+interface Member { name: string; role?: string; affiliation?: string; public: boolean; consent: boolean; photo?: string; link?: string }
+interface Props { members: Member[] }
+const visible = Astro.props.members.filter((m) => m.public);
+---
+{visible.length > 0 && (
+  <ul class="not-prose grid gap-4 sm:grid-cols-2">
+    {visible.map((m) => (
+      <li class="flex items-center gap-4 rounded-md border border-rule bg-surface p-4">
+        {m.consent && m.photo
+          ? <img src={m.photo} alt="" width="48" height="48" loading="lazy" class="size-12 rounded-full object-cover" />
+          : <span class="grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft font-serif text-lg text-accent" aria-hidden="true">{m.name.trim()[0]}</span>}
+        <div>
+          <p class="font-medium text-ink">{m.consent && m.link ? <a href={m.link} target="_blank" rel="noopener" class="link-underline">{m.name}</a> : m.name}</p>
+          {(m.role || m.affiliation) && <p class="text-sm text-muted">{[m.role, m.affiliation].filter(Boolean).join(' · ')}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+)}

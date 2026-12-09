@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import Tag from '@/components/ui/Tag.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import TalkList from '@/components/research/TalkList.astro';
+import CollaboratorList from '@/components/research/CollaboratorList.astro';
+import { getProfile } from '@/lib/site';
+import { byOrder, isPublished } from '@/lib/format';
+
+const { data: p } = await getProfile();
+const projects = (await getCollection('research', isPublished)).sort(byOrder);
+const hasCollaborators = (await getCollection('collaborators', isPublished)).length > 0;
+const pubCount = (await getCollection('publications', isPublished)).length;
+const statusLabel = { ongoing: 'Ongoing', completed: 'Completed', planned: 'Planned' } as const;
+---
+<PageLayout tone="indigo" title="Research" eyebrow="Research" intro={p.tagline}>
+  <section aria-labelledby="int-h">
+    <SectionHeader number="01" label="Interests" title="Research interests" id="int-h" />
+    <ul class="flex flex-wrap gap-2">{p.researchInterests.map((r) => <li><Tag auto={r}>{r}</Tag></li>)}</ul>
+  </section>
+
+  <section class="mt-20" aria-labelledby="proj-h">
+    <SectionHeader number="02" label="Projects" title="Research projects" id="proj-h" />
+    {projects.length === 0 ? <EmptyState what="research projects" /> : (
+      <div class="grid gap-6 md:grid-cols-2">
+        {projects.map((r) => (
+          <Card href={`/research/${r.id}/`} eyebrow={`${statusLabel[r.data.status]}${r.data.publications.length ? ` · ${r.data.publications.length} publications` : ''}`}
+            title={r.data.title} summary={r.data.summary} cover={r.data.cover} coverAlt={r.data.coverAlt}>
+            <ul class="mt-5 flex flex-wrap gap-2">{r.data.themes.map((t) => <li><Tag auto={t}>{t}</Tag></li>)}</ul>
+          </Card>
+        ))}
+      </div>
+    )}
+  </section>
+
+  {p.talks.length > 0 && (
+    <section class="mt-20" aria-labelledby="talks-h">
+      <SectionHeader number="03" label="Presentations" title="Conference presentations" id="talks-h" />
+      <TalkList talks={p.talks} />
+    </section>
+  )}
+
+  <section class="mt-20" aria-labelledby="coauthors-h">
+    <SectionHeader number="04" label="Co-authors" title="Co-authors" id="coauthors-h" />
+    <p class="-mt-2 mb-6 max-w-2xl text-muted">Generated from the author lists of my publications. Select a name to see our joint papers.{hasCollaborators && <> Ongoing research partners are listed on the <a href="/lab/collaborators/" class="link-underline">Collaborators</a> page.</>}</p>
+    <CollaboratorList />
+  </section>
+
+  <section class="mt-20 flex flex-col items-start justify-between gap-4 rounded-md border border-rule bg-surface p-8 sm:flex-row sm:items-center">
+    <div>
+      <p class="eyebrow">Publications</p>
+      <p class="mt-2 font-serif text-2xl">{pubCount} peer-reviewed journal articles</p>
+    </div>
+    <a href="/publications/" class="link-underline font-medium">Browse all publications →</a>
+  </section>
+</PageLayout>

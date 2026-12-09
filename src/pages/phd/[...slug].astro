@@ -1,0 +1,8 @@
+---
+/** Old address /phd/ → /academic-profile/ (kept so existing links keep working). Not built in 'hidden' mode. */
+import { profileActive, PROFILE_PATH } from '@/data/academic-profile';
+export function getStaticPaths() {
+  return profileActive ? [{ params: { slug: undefined } }] : [];
+}
+return Astro.redirect(PROFILE_PATH, 301);
+---

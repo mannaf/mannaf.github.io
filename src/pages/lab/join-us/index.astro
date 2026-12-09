@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import LabLayout from '@/layouts/LabLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import OpportunityCard from '@/components/lab/OpportunityCard.astro';
+import Text from '@/components/ui/Text.astro';
+import { LAB, JOIN } from '@/data/lab';
+
+const ops = (await getCollection('opportunities', (o) => o.data.status === 'open' || o.data.showWhenClosed)).sort((a, b) => a.data.order - b.data.order);
+const msc = ops.filter((o) => o.data.level === 'msc');
+const bsc = ops.filter((o) => o.data.level === 'bsc');
+const other = ops.filter((o) => !['msc', 'bsc'].includes(o.data.level));
+const funding = (await getCollection('funding', (f) => f.data.verified)).sort((a, b) => a.data.order - b.data.order);
+const anyOpen = ops.some((o) => o.data.status === 'open');
+const subjects = [...new Set(ops.filter((o) => o.data.status === 'open').map((o) => o.data.subject).filter(Boolean))] as string[];
+let n = 0; const num = () => String(++n).padStart(2, '0');
+---
+<LabLayout title="Join Us" eyebrow="Mannaf Lab" intro={JOIN.welcome}>
+  {msc.length > 0 && (
+    <section aria-labelledby="msc-h" class="mb-16">
+      <SectionHeader number={num()} label="MSc" title="For MSc students" id="msc-h" />
+      <div class="space-y-5">{msc.map((o) => <OpportunityCard op={o} />)}</div>
+    </section>
+  )}
+  {bsc.length > 0 && (
+    <section aria-labelledby="bsc-h" class="mb-16">
+      <SectionHeader number={num()} label="BSc" title="For BSc students" id="bsc-h" />
+      <div class="space-y-5">{bsc.map((o) => <OpportunityCard op={o} />)}</div>
+    </section>
+  )}
+  {other.length > 0 && (
+    <section aria-labelledby="oth-h" class="mb-16">
+      <SectionHeader number={num()} label="More" title="Other opportunities" id="oth-h" />
+      <div class="space-y-5">{other.map((o) => <OpportunityCard op={o} />)}</div>
+    </section>
+  )}
+
+  {funding.length > 0 && (
+    <section aria-labelledby="fund-h" class="mb-16">
+      <SectionHeader number={num()} label="Funding" title="Funding information" id="fund-h" />
+      <ul class="grid gap-4 md:grid-cols-2">
+        {funding.map((f) => (
+          <li class="rounded-lg border border-rule bg-surface p-5">
+            <p class="font-serif text-lg">{f.data.url ? <a href={f.data.url} target="_blank" rel="noopener" class="link-quiet">{f.data.name} ↗</a> : f.data.name}</p>
+            {f.data.description && <p class="mt-1 text-sm text-muted"><Text value={f.data.description} /></p>}
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 text-sm text-muted">{JOIN.fundingNote}</p>
+    </section>
+  )}
+
+  <section aria-labelledby="apply-h" class="rounded-xl border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-6 sm:p-10">
+    <p class="eyebrow !text-tone">{String(++n).padStart(2, '0')} — How to apply</p>
+    <h2 id="apply-h" class="mt-2 text-3xl">How to apply</h2>
+    <p class="mt-3 max-w-2xl text-muted">{anyOpen ? 'Send an email to the principal investigator with:' : 'There are no open positions at the moment, but you are welcome to get in touch. Please include:'}</p>
+    <ol class="mt-5 grid gap-3 sm:grid-cols-2">
+      {JOIN.checklist.map((c, i) => <li class="flex gap-3 rounded-md bg-surface/80 p-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-tone font-medium text-white dark:text-paper">{i + 1}</span><span class="pt-0.5">{c}</span></li>)}
+    </ol>
+    <div class="mt-6 flex flex-wrap gap-3">
+      {subjects.length > 0
+        ? subjects.map((s) => <a href={`mailto:${LAB.contactEmail}?subject=${encodeURIComponent(s)}`} class="inline-flex items-center rounded-md bg-tone px-4 py-2 text-sm font-medium text-white no-underline hover:opacity-90 dark:text-paper">{s.replace(` — ${LAB.name}`, '')} →</a>)
+        : <a href={`mailto:${LAB.contactEmail}?subject=${encodeURIComponent(`Enquiry — ${LAB.name}`)}`} class="inline-flex items-center rounded-md bg-tone px-4 py-2 text-sm font-medium text-white no-underline hover:opacity-90 dark:text-paper">Email the lab →</a>}
+    </div>
+    <p class="mt-4 text-sm">Email: <a href={`mailto:${LAB.contactEmail}`} class="link-underline">{LAB.contactEmail}</a></p>
+    <p class="mt-4 border-t border-rule pt-4 text-sm text-muted">{JOIN.note}</p>
+  </section>
+</LabLayout>

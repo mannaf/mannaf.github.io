@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '@/lib/format';
+interface Props { item: CollectionEntry<'news'>; level?: 2 | 3 }
+const { item, level = 3 } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3';
+const d = item.data;
+---
+<li class:list={['grid gap-x-8 gap-y-1 py-5', d.cover ? 'sm:grid-cols-[140px_1fr_160px]' : 'sm:grid-cols-[140px_1fr]']}>
+  <time datetime={d.date.toISOString().slice(0, 10)} class="text-sm text-muted">{formatDate(d.date, 'short')}</time>
+  <div>
+    <H class="font-serif text-lg font-medium leading-snug"><a href={`/news/${item.id}/`} class="link-quiet">{d.title}</a></H>
+    <p class="mt-1 text-sm text-muted">{d.summary}</p>
+    {(d.videos.length > 0 || d.gallery.length > 0) && <p class="mt-2 text-xs font-medium text-tone">{d.videos.length > 0 && `▶ ${d.videos.length} video${d.videos.length > 1 ? 's' : ''}`}{d.videos.length > 0 && d.gallery.length > 0 && ' · '}{d.gallery.length > 0 && `${d.gallery.length} photo${d.gallery.length > 1 ? 's' : ''}`}</p>}
+  </div>
+  {d.cover && <a href={`/news/${item.id}/`} tabindex="-1" aria-hidden="true" class="order-first sm:order-none"><img src={d.cover} alt="" loading="lazy" class="aspect-[4/3] w-full rounded-md border border-rule object-cover sm:w-40" /></a>}
+</li>

@@ -1,0 +1,15 @@
+---
+/** Header logo: text (your name) by default, or your own image — see LOGO in src/data/settings.ts. */
+import { LOGO } from '@/data/settings';
+import { SITE } from '@/lib/site';
+const { image, imageDark, showName, height } = LOGO;
+---
+<a href="/" class="flex items-center gap-3 font-serif text-lg font-medium tracking-tight text-ink no-underline" aria-label={`${SITE.title} — home`}>
+  {image && (
+    <>
+      <img src={image} alt="" height={height} style={`height:${height}px`} class:list={['w-auto', imageDark && 'dark:hidden']} />
+      {imageDark && <img src={imageDark} alt="" height={height} style={`height:${height}px`} class="hidden w-auto dark:block" />}
+    </>
+  )}
+  {(!image || showName) && <span>{SITE.title}</span>}
+</a>

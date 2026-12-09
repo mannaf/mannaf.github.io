@@ -1,0 +1,17 @@
+---
+/** Previous / page numbers / next. */
+interface Props { current: number; last: number; base: string } // base e.g. "/news/"
+const { current, last, base } = Astro.props;
+const href = (n: number) => (n === 1 ? base : `${base}${n}/`);
+---
+{last > 1 && (
+  <nav aria-label="Pagination" class="mt-12 flex flex-wrap items-center justify-center gap-2 text-sm">
+    {current > 1 ? <a href={href(current - 1)} class="rounded-full border border-rule px-4 py-2 text-ink no-underline transition hover:border-tone hover:text-tone" rel="prev">← Newer</a> : <span class="px-4 py-2 text-muted opacity-50">← Newer</span>}
+    {Array.from({ length: last }, (_, i) => i + 1).map((n) => (
+      n === current
+        ? <span aria-current="page" class="grid size-9 place-items-center rounded-full bg-tone font-medium text-white dark:text-paper">{n}</span>
+        : <a href={href(n)} class="grid size-9 place-items-center rounded-full text-ink no-underline transition hover:bg-tone-soft hover:text-tone">{n}</a>
+    ))}
+    {current < last ? <a href={href(current + 1)} class="rounded-full border border-rule px-4 py-2 text-ink no-underline transition hover:border-tone hover:text-tone" rel="next">Older →</a> : <span class="px-4 py-2 text-muted opacity-50">Older →</span>}
+  </nav>
+)}

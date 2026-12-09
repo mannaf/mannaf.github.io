@@ -1,0 +1,52 @@
+---
+import { lastUpdated } from '@/lib/updated';
+import { getCollection, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import BibtexBlock from '@/components/publications/BibtexBlock.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { isOwner, citationDetails, isPublished } from '@/lib/format';
+import { toBibtex } from '@/lib/bibtex';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { articleSchema, scholarMeta } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const pubs = await getCollection('publications', isPublished);
+  const research = await getCollection('research', isPublished);
+  return pubs.map((pub) => ({ params: { id: pub.id }, props: { pub, projects: research.filter((r) => r.data.publications.some((x) => x.id === pub.id)) } }));
+}
+const { pub, projects } = Astro.props;
+const d = pub.data;
+const { Content } = await render(pub);
+const hasAbstract = (pub.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim().length > 0;
+const details = citationDetails(d);
+---
+<DetailLayout updated={lastUpdated(pub.filePath)} tone="coral" title={d.title} description={`${d.authors.join(', ')}. ${d.venue} (${d.year}).`} eyebrow={`${d.venue} · ${d.year}`}
+  crumbs={[{ label: 'Publications', href: '/publications/' }, { label: String(d.year) }]}>
+  <Fragment slot="head">
+    {scholarMeta(pub).map(([name, content]) => <meta name={name} content={content} />)}
+    <JsonLd data={articleSchema(pub, SITE.ownerName)} />
+  </Fragment>
+  <p slot="lead" class="mt-5 text-muted">
+    {d.authors.map((a, i) => <>{i > 0 && (i === d.authors.length - 1 ? ' and ' : ', ')}{isOwner(a) ? <strong class="font-semibold text-ink">{a}</strong> : a}</>)}
+  </p>
+  <h2>Abstract</h2>
+  {hasAbstract ? <Content /> : <p class="text-muted">The abstract is available on the publisher's page{d.doi && <> via the <a href={`https://doi.org/${d.doi}`}>DOI</a></>}.</p>}
+  <h2>Cite this article</h2>
+  <p class="text-[0.95rem]">{d.authors.join(', ')} ({d.year}). {d.title}. <em>{d.venue}</em>{details && `, ${details}`}.{d.doi && <> <a href={`https://doi.org/${d.doi}`}>https://doi.org/{d.doi}</a></>}</p>
+  <BibtexBlock bibtex={toBibtex(pub)} open />
+
+  <Fragment slot="aside">
+    <dl class="space-y-4">
+      <div><dt class="eyebrow mb-1">Journal</dt><dd class="text-ink">{d.venue}</dd></div>
+      {details && <div><dt class="eyebrow mb-1">Volume / pages</dt><dd class="text-ink">{details}</dd></div>}
+      <div><dt class="eyebrow mb-1">Year</dt><dd class="text-ink">{d.year}</dd></div>
+      {d.quartile && <div><dt class="eyebrow mb-1">Ranking</dt><dd class="text-ink">{d.quartile}</dd></div>}
+      {d.doi && <div><dt class="eyebrow mb-1">DOI</dt><dd><a href={`https://doi.org/${d.doi}`} target="_blank" rel="noopener" class="link-underline break-all">{d.doi}</a></dd></div>}
+      {d.url && <div><dt class="eyebrow mb-1">Publisher</dt><dd><a href={d.url} target="_blank" rel="noopener" class="link-underline">Article page</a></dd></div>}
+      {d.pdf && <div><dt class="eyebrow mb-1">Full text</dt><dd><a href={d.pdf} download class="link-underline">Download PDF</a></dd></div>}
+    </dl>
+    {d.keywords.length > 0 && <div><p class="eyebrow mb-2">Keywords</p><ul class="flex flex-wrap gap-2">{d.keywords.map((k) => <li><Tag auto={k}>{k}</Tag></li>)}</ul></div>}
+    {projects.length > 0 && <div><p class="eyebrow mb-2">Research project</p><ul class="space-y-1">{projects.map((r) => <li><a href={`/research/${r.id}/`} class="link-underline">{r.data.title}</a></li>)}</ul></div>}
+  </Fragment>
+</DetailLayout>

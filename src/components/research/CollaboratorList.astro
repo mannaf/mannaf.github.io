@@ -1,0 +1,29 @@
+---
+/** Co-authors (from real publication records) with paper counts; links to the filtered publication list; badge if also a curated collaborator. */
+import { getCoauthors } from '@/lib/collaborators';
+const all = await getCoauthors();
+const frequent = all.filter((c) => c.papers > 1);
+const others = all.filter((c) => c.papers === 1);
+const max = Math.max(...all.map((c) => c.papers), 1);
+---
+{all.length > 0 && (
+  <div>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {frequent.map((c) => (
+        <li class="group relative rounded-md border border-rule bg-surface p-4 transition hover:border-tone">
+          <a href={`/publications/?q=${encodeURIComponent(c.query)}`} class="block font-serif text-lg leading-snug text-ink no-underline group-hover:text-tone after:absolute after:inset-0">{c.name}</a>
+          {c.affiliation && <span class="block text-sm text-muted">{c.affiliation}</span>}
+          <span class="mt-1 block text-sm text-muted">{c.papers} joint papers · {c.first === c.last ? c.first : `${c.first}–${c.last}`}</span>
+          <span class="mt-3 block h-1.5 overflow-hidden rounded-full bg-tone-soft" aria-hidden="true"><span class="block h-full rounded-full bg-tone" style={`width:${(c.papers / max) * 100}%`}></span></span>
+          {c.collaboratorId && <a href={`/lab/collaborators/${c.collaboratorId}/`} class="tone-teal relative z-10 mt-3 inline-flex rounded-full bg-tone-soft px-2.5 py-0.5 text-xs font-medium text-tone no-underline hover:brightness-95">Collaborator · profile →</a>}
+        </li>
+      ))}
+    </ul>
+    {others.length > 0 && (
+      <p class="mt-6 text-sm leading-relaxed text-muted">
+        <span class="font-medium text-ink">Also co-authored with: </span>
+        {others.map((c, i) => <>{i > 0 && ', '}<a href={`/publications/?q=${encodeURIComponent(c.query)}`} class="link-quiet !text-muted hover:!text-tone">{c.name}</a></>)}.
+      </p>
+    )}
+  </div>
+)}

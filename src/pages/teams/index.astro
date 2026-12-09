@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import LabLayout from '@/layouts/LabLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import { byOrder, isPublished } from '@/lib/format';
+
+const teams = (await getCollection('teams', isPublished)).sort(byOrder);
+const active = teams.filter((t) => t.data.status === 'active');
+const past = teams.filter((t) => t.data.status === 'past');
+---
+<LabLayout title="Research Teams" eyebrow="Mannaf Lab" intro="Collaborative research teams that bring students and researchers together around shared mathematical questions.">
+  {teams.length === 0 ? <EmptyState what="research teams" /> : (
+    <>
+      {active.length > 0 && (
+        <section aria-labelledby="active-h">
+          <SectionHeader number="01" label="Active" title="Active teams" id="active-h" />
+          <div class="grid gap-6 md:grid-cols-2">
+            {active.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow={t.data.area} title={t.data.name} summary={t.data.summary} cover={t.data.cover} coverAlt={t.data.coverAlt} />)}
+          </div>
+        </section>
+      )}
+      {past.length > 0 && (
+        <section class="mt-16" aria-labelledby="past-h">
+          <SectionHeader number="02" label="Archive" title="Past teams" id="past-h" />
+          <div class="grid gap-6 md:grid-cols-2">
+            {past.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow={t.data.area} title={t.data.name} summary={t.data.summary} />)}
+          </div>
+        </section>
+      )}
+    </>
+  )}
+</LabLayout>

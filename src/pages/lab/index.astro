@@ -1,0 +1,131 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import LabLayout from '@/layouts/LabLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import Button from '@/components/ui/Button.astro';
+import PICard from '@/components/lab/PICard.astro';
+import Avatar from '@/components/lab/Avatar.astro';
+import CollaboratorCard from '@/components/lab/CollaboratorCard.astro';
+import { LAB, PEOPLE_CATEGORIES } from '@/data/lab';
+import { listedPeople, CATEGORY_ORDER } from '@/lib/people';
+import { collaboratorInfo } from '@/lib/collab';
+import { byOrder, isPublished } from '@/lib/format';
+import { getProfile } from '@/lib/site';
+import EventCard from '@/components/lab/EventCard.astro';
+import SightSector from '@/components/lab/SightSector.astro';
+import { allEvents } from '@/lib/events';
+import Gallery from '@/components/media/Gallery.astro';
+import { galleryInfo, latestPhotos } from '@/lib/gallery';
+const gallery = await galleryInfo();
+const strip = latestPhotos(gallery.albums);
+const { upcoming: nextEvents, list: eventList } = await allEvents();
+const { data: pi } = await getProfile();
+
+const page = await getEntry('pages', 'lab-overview');
+const Intro = page ? (await render(page)).Content : null;
+const people = await listedPeople();
+const current = people.filter((p) => p.data.status === 'current');
+const alumniCount = people.length - current.length;
+const research = (await getCollection('research', (e) => isPublished(e) && e.data.lab)).sort(byOrder);
+const teams = (await getCollection('teams', isPublished)).sort(byOrder);
+const groups = (await getCollection('student-groups', isPublished)).sort(byOrder);
+const collabs = (await collaboratorInfo()).slice(0, 6);
+let n = 0; const num = () => String(++n).padStart(2, '0');
+---
+<LabLayout title={LAB.name} home intro={page?.data.intro} description={`${LAB.fullName}. ${LAB.statusLine}`}>
+  <p slot="hero" class="mt-6 max-w-2xl text-sm text-white/70">{LAB.statusLine}</p>
+  <SightSector slot="band-aside" variant="hero" center={[0, 0]} radius={62} points={46} seed={7} />
+
+  <section aria-labelledby="about-h" class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div>
+      <SectionHeader number={num()} label="About the lab" title="What we do" id="about-h" />
+      {Intro && <div class="prose-academic max-w-(--container-prose)"><Intro /></div>}
+    </div>
+    <aside class="space-y-3 self-start rounded-lg border border-rule bg-surface p-5 text-sm">
+      <p class="eyebrow !text-tone">At a glance</p>
+      <dl class="divide-y divide-rule">
+        <div class="py-2"><dt class="text-muted">Principal investigator</dt><dd class="font-medium">{pi.name}</dd></div>
+        {current.length > 0 && <div class="flex justify-between py-2"><dt class="text-muted">Current members</dt><dd class="font-medium">{current.length}</dd></div>}
+        {alumniCount > 0 && <div class="flex justify-between py-2"><dt class="text-muted">Alumni</dt><dd class="font-medium">{alumniCount}</dd></div>}
+        {teams.length > 0 && <div class="flex justify-between py-2"><dt class="text-muted">Research teams</dt><dd class="font-medium">{teams.length}</dd></div>}
+        {research.length > 0 && <div class="flex justify-between py-2"><dt class="text-muted">Research projects</dt><dd class="font-medium">{research.length}</dd></div>}
+      </dl>
+    </aside>
+  </section>
+
+  <section class="mt-20" aria-labelledby="themes-h">
+    <SectionHeader number={num()} label="Research" title="Research themes" id="themes-h" href="/research/" linkText="Research and publications" />
+    <ol class="grid gap-5 md:grid-cols-3">
+      {LAB.themes.map((t, i) => (
+        <li class={`tone-${t.tone} rounded-lg border border-rule bg-surface p-6`}>
+          <span class="font-serif text-3xl text-tone">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="mt-3 font-serif text-xl leading-snug">{t.title}</h3>
+          <p class="mt-2 text-[0.95rem] text-muted">{t.text}</p>
+        </li>
+      ))}
+    </ol>
+    {research.length > 0 && (
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {research.map((r) => <Card tone="indigo" href={`/research/${r.id}/`} eyebrow={r.data.status === 'ongoing' ? 'Ongoing project' : 'Project'} title={r.data.title} summary={r.data.summary} />)}
+      </div>
+    )}
+  </section>
+
+  <section class="mt-20" aria-labelledby="pi-h">
+    <SectionHeader number={num()} label="People" title="Principal investigator and team" id="pi-h" href="/lab/people/" linkText="All people" />
+    <PICard compact />
+    {current.length > 0 && (
+      <div class="mt-8">
+        <p class="eyebrow mb-4">Current members</p>
+        <ul class="flex flex-wrap gap-3">
+          {current.slice(0, 18).map((p) => (
+            <li title={p.data.name}><a href="/lab/people/" class="block rounded-full no-underline" aria-label={`${p.data.name}, ${PEOPLE_CATEGORIES[p.data.category].label}`}><Avatar name={p.data.name} photo={p.data.consent.photo ? p.data.photo : undefined} size="sm" /></a></li>
+          ))}
+        </ul>
+        <p class="mt-3 text-sm text-muted">{CATEGORY_ORDER.filter((c) => PEOPLE_CATEGORIES[c].show).map((c) => ({ c, n: current.filter((p) => p.data.category === c).length })).filter((x) => x.n > 0).map((x) => `${x.n} ${x.n === 1 ? PEOPLE_CATEGORIES[x.c].label.replace(/s$/, '') : PEOPLE_CATEGORIES[x.c].label}`).join(' · ')}</p>
+      </div>
+    )}
+  </section>
+
+  {nextEvents.length > 0 && (
+    <section class="mt-20" aria-labelledby="ev-h">
+      <SectionHeader number={num()} label="Events" title="Upcoming events" id="ev-h" href="/lab/events/" linkText="All events" />
+      <ol class="space-y-4">{nextEvents.slice(0, 3).map((e) => <EventCard event={e} upcoming />)}</ol>
+    </section>
+  )}
+  {nextEvents.length === 0 && eventList.length > 0 && <p class="mt-10 text-sm"><a href="/lab/events/" class="link-underline">Past events and activities →</a></p>}
+
+  {(teams.length > 0 || groups.length > 0) && (
+    <section class="mt-20" aria-labelledby="act-h">
+      <SectionHeader number={num()} label="Activities" title="Research teams and student groups" id="act-h" />
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {teams.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} />)}
+        {groups.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow="Student group" title={g.data.name} summary={g.data.summary} />)}
+      </div>
+    </section>
+  )}
+
+  {strip.length > 0 && (
+    <section class="mt-20" aria-labelledby="life-h">
+      <SectionHeader number={num()} label="Gallery" title="Lab life" id="life-h" href={gallery.pageActive ? '/lab/gallery/' : undefined} linkText="All photos" />
+      <Gallery images={strip} label="Latest photos" captions={false} layout="strip" class="" />
+    </section>
+  )}
+
+  {collabs.length > 0 && (
+    <section class="mt-20" aria-labelledby="col-h">
+      <SectionHeader number={num()} label="Network" title="Collaborators" id="col-h" href="/lab/collaborators/" linkText="All collaborators" />
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{collabs.map((x) => <CollaboratorCard c={x.c} hasProfile={x.hasProfile} jointPapers={x.jointPapers} />)}</div>
+    </section>
+  )}
+
+  <section class="mt-20 grid gap-6 rounded-xl border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-8 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+    <div>
+      <p class="eyebrow !text-tone">Get involved</p>
+      <h2 class="mt-2 text-3xl">Interested in working with us?</h2>
+      <p class="mt-3 max-w-2xl text-muted">Students and researchers interested in collective behavior, nonlinear dynamics or mathematical modeling are welcome to get in touch.</p>
+    </div>
+    <div class="flex flex-wrap gap-3"><Button href="/lab/join-us/" variant="primary">Join us</Button><Button href={`mailto:${LAB.contactEmail}?subject=${encodeURIComponent('Enquiry — Mannaf Lab')}`}>Email the lab</Button></div>
+  </section>
+</LabLayout>

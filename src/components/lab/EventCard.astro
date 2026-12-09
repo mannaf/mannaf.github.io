@@ -1,0 +1,29 @@
+---
+/** Event row with a calendar date block. data-end lets the page move finished events to "Past" in the browser. */
+import { type LabEvent, TYPE_LABEL, TYPE_TONE, dateRange, timeRange, lastDay } from '@/lib/events';
+import Text from '@/components/ui/Text.astro';
+interface Props { event: LabEvent; upcoming: boolean }
+const { event, upcoming } = Astro.props;
+const d = event.data;
+const tone = TYPE_TONE[d.type];
+const month = d.date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
+---
+<li class={`tone-${tone}`} data-event data-type={d.type} data-end={lastDay(event)} data-start={d.date.toISOString().slice(0, 10)}>
+  <article class="group relative grid gap-5 rounded-lg border border-rule bg-surface p-5 transition hover:border-tone/60 sm:grid-cols-[84px_minmax(0,1fr)_auto] sm:items-start">
+    <div class="flex w-[84px] flex-col items-center rounded-md border border-tone/30 bg-tone-soft py-2 text-tone" aria-hidden="true">
+      <span class="text-xs font-semibold uppercase tracking-[0.1em]">{month}</span>
+      <span class="font-serif text-3xl leading-none">{d.date.getUTCDate()}</span>
+      <span class="text-xs">{d.date.getUTCFullYear()}</span>
+    </div>
+    <div class="min-w-0">
+      <p class="eyebrow !text-tone">{TYPE_LABEL[d.type]}</p>
+      <h3 class="mt-1 font-serif text-xl font-medium leading-snug"><a href={`/lab/events/${event.id}/`} class="link-quiet after:absolute after:inset-0"><Text value={d.title} /></a></h3>
+      <p class="mt-1 text-sm text-muted">{dateRange(event)}{timeRange(event) && ` · ${timeRange(event)}`}{d.venue && ` · ${d.venue}`}</p>
+      <p class="mt-2 text-[0.95rem] text-ink"><Text value={d.summary} /></p>
+      {d.speakers.length > 0 && <p class="mt-2 text-sm text-muted">Speakers: {d.speakers.join(', ')}</p>}
+      {!upcoming && d.gallery.length > 0 && <p class="mt-2 text-xs font-medium text-tone">{d.gallery.length} photo{d.gallery.length > 1 ? 's' : ''}</p>}
+    </div>
+    {d.poster && <img src={d.poster} alt="" loading="lazy" class="hidden h-24 w-20 rounded object-cover sm:block" />}
+    {upcoming && d.registration && <a href={d.registration} target="_blank" rel="noopener" data-registration class="relative z-10 inline-flex w-fit rounded-full bg-tone px-3 py-1 text-xs font-medium text-white no-underline sm:col-start-2 dark:text-paper">Register ↗</a>}
+  </article>
+</li>

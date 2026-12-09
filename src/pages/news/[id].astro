@@ -1,0 +1,34 @@
+---
+import CoverImage from '@/components/media/CoverImage.astro';
+import { lastUpdated } from '@/lib/updated';
+import { getEntry } from 'astro:content';
+import { dateRange } from '@/lib/events';
+import { getCollection, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import Tag from '@/components/ui/Tag.astro';
+import { isPublished, formatDate } from '@/lib/format';
+
+export async function getStaticPaths() {
+  return (await getCollection('news', isPublished)).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const ev = entry.data.event ? await getEntry(entry.data.event) : undefined;
+---
+<DetailLayout updated={lastUpdated(entry.filePath)} tone="sky" title={d.title} description={d.summary} image={d.cover} eyebrow={formatDate(d.date)} crumbs={[{ label: 'News', href: '/news/' }, { label: formatDate(d.date, 'short') }]}>
+  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted">{d.summary}</p>
+  {d.cover && <CoverImage src={d.cover} alt={d.coverAlt} class="not-prose mb-8 w-full rounded-md border border-rule object-cover" />}
+  <Content components={mdxComponents} />
+  <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
+  {ev && (!ev.data.draft || import.meta.env.DEV) && (
+    <a href={`/lab/events/${ev.id}/`} class="not-prose tone-indigo mt-8 flex items-center justify-between gap-4 rounded-lg border border-tone/40 bg-tone-soft p-5 no-underline transition hover:border-tone">
+      <span><span class="eyebrow block !text-tone">Event details</span><span class="mt-1 block font-serif text-lg text-ink">{ev.data.title}</span><span class="block text-sm text-muted">{dateRange(ev)}{ev.data.venue && ` · ${ev.data.venue}`}</span></span>
+      <span class="text-tone" aria-hidden="true">→</span>
+    </a>
+  )}
+  {d.link && <p><a href={d.link}>Read more →</a></p>}
+  <div class="not-prose mt-10 flex flex-wrap gap-2">{d.tags.map((t) => <Tag auto={t} href={`/news/tags/${t}/`}>{t}</Tag>)}</div>
+</DetailLayout>

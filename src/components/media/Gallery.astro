@@ -1,0 +1,103 @@
+---
+/**
+ * Photo grid with a full-screen viewer (keyboard arrows, swipe, counter, photographer credit).
+ * Usage in .mdx: <Gallery images={[{ src: '/images/…', alt: '…', caption: '…', credit: '…' }]} />
+ * Photos in public/images/gallery|events|news/ get a small automatic preview in the grid; the viewer shows the original.
+ */
+import { thumbFor } from '@/lib/gallery';
+interface Img { src: string; alt: string; caption?: string; credit?: string; thumb?: string }
+interface Props {
+  images: Img[];
+  title?: string;
+  /** Accessible name when there is no visible title. */
+  label?: string;
+  /** Show captions under the thumbnails (default true). */
+  captions?: boolean;
+  /** 'grid' = 2–3 columns; 'strip' = up to 6 small tiles in a row on wide screens. */
+  layout?: 'grid' | 'strip';
+  /** Show at most this many tiles; the last one says "+N more" and the viewer still has every photo. */
+  max?: number;
+  class?: string;
+}
+const { images, title, label, captions = true, layout = 'grid', max, class: cls } = Astro.props;
+const items = images.map((img) => ({ ...img, thumb: img.thumb ?? thumbFor(img.src) }));
+const shown = max && items.length > max ? items.slice(0, max) : items;
+const more = items.length - shown.length;
+const cols =
+  layout === 'strip' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'
+  : shown.length === 1 ? 'grid-cols-1' : shown.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3';
+---
+{items.length > 0 && (
+  <section class:list={['not-prose', cls ?? 'my-10']} aria-label={title ?? label ?? 'Photo gallery'} data-gallery>
+    {title && <h2 class="mb-4 font-serif text-2xl">{title}</h2>}
+    <ul class:list={['grid gap-3', cols]}>
+      {shown.map((img, i) => (
+        <li>
+          <button type="button" data-open={i} class="group relative block w-full overflow-hidden rounded-md border border-rule bg-surface" aria-label={more && i === shown.length - 1 ? `+${more + 1} more: open all ${items.length} photos, starting with ${img.alt}` : `Enlarge photo ${i + 1} of ${items.length}: ${img.alt}`}>
+            <img src={img.thumb} alt={img.alt} loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+            {more > 0 && i === shown.length - 1 && <span class="absolute inset-0 grid place-items-center bg-black/55 font-serif text-2xl text-white" aria-hidden="true">+{more + 1}</span>}
+          </button>
+          {captions && img.caption && <p class="mt-1.5 text-xs text-muted">{img.caption}</p>}
+        </li>
+      ))}
+    </ul>
+    <dialog class="m-auto h-dvh max-h-none w-screen max-w-none bg-[#0d0f12] p-0 text-white/90 backdrop:bg-black/90" aria-label="Photo viewer">
+      <div class="flex h-full flex-col">
+        <div class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+          <p data-count class="tabular-nums text-white/70" aria-live="polite"></p>
+          <button type="button" data-close class="grid size-11 place-items-center rounded-full text-xl text-white/90 hover:bg-white/10" aria-label="Close viewer">✕</button>
+        </div>
+        <figure class="relative flex min-h-0 flex-1 flex-col">
+          <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16" data-stage>
+            <img data-full src={items[0]?.src} alt={items[0]?.alt ?? ''} class="max-h-full max-w-full object-contain" />
+            <button type="button" data-prev class="absolute left-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/50 text-2xl text-white hover:bg-black/70 sm:left-3" aria-label="Previous photo">‹</button>
+            <button type="button" data-next class="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/50 text-2xl text-white hover:bg-black/70 sm:right-3" aria-label="Next photo">›</button>
+          </div>
+          <figcaption class="mx-auto w-full max-w-3xl px-5 pb-5 pt-3 text-center text-sm leading-relaxed">
+            <span data-cap>{items[0]?.caption ?? items[0]?.alt}</span>
+            <span data-credit class="block text-xs text-white/60"></span>
+          </figcaption>
+        </figure>
+      </div>
+    </dialog>
+    <script type="application/json" data-images set:html={JSON.stringify(items.map(({ src, alt, caption, credit }) => ({ src, alt, caption, credit })))} />
+  </section>
+)}
+<script>
+  type Item = { src: string; alt: string; caption?: string; credit?: string };
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    if (g.dataset.bound) return; g.dataset.bound = '1';
+    const imgs: Item[] = JSON.parse(g.querySelector('[data-images]')!.textContent || '[]');
+    const dlg = g.querySelector('dialog')!;
+    const full = dlg.querySelector<HTMLImageElement>('[data-full]')!;
+    const cap = dlg.querySelector('[data-cap]')!, credit = dlg.querySelector('[data-credit]')!, count = dlg.querySelector('[data-count]')!;
+    let i = 0, opener: HTMLElement | null = null;
+    const preload = (n: number) => { const it = imgs[(n + imgs.length) % imgs.length]; if (it) new Image().src = it.src; };
+    const show = (n: number) => {
+      i = (n + imgs.length) % imgs.length; const it = imgs[i]!;
+      full.src = it.src; full.alt = it.alt;
+      cap.textContent = it.caption ?? it.alt;
+      credit.textContent = it.credit ? `Photo: ${it.credit}` : '';
+      count.textContent = imgs.length > 1 ? `${i + 1} / ${imgs.length}` : '';
+      if (imgs.length > 1) { preload(i + 1); preload(i - 1); }
+    };
+    g.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) => b.addEventListener('click', () => {
+      opener = b; show(Number(b.dataset.open)); dlg.showModal(); document.documentElement.style.overflow = 'hidden';
+    }));
+    dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; opener?.focus(); });
+    dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-prev]')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('[data-next]')!.addEventListener('click', () => show(i + 1));
+    dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
+    // Click on the dark area around the photo closes; swipe left/right on touch screens changes photo.
+    const stage = dlg.querySelector<HTMLElement>('[data-stage]')!;
+    stage.addEventListener('click', (e) => { if (e.target === stage) dlg.close(); });
+    let x0: number | null = null;
+    stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+    stage.addEventListener('pointerup', (e) => {
+      if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+    });
+    const hidePager = imgs.length < 2; dlg.querySelectorAll<HTMLElement>('[data-prev],[data-next]').forEach((el) => (el.hidden = hidePager));
+  });
+</script>

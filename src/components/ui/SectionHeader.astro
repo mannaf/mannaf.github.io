@@ -1,0 +1,16 @@
+---
+/** "01 — Research" style section header with optional "View all" link. `tone` colours it. */
+import type { Tone } from '@/lib/tone';
+interface Props { number?: string; label: string; title?: string; href?: string; linkText?: string; id?: string; tone?: Tone }
+const { number, label, title, href, linkText = 'View all', id, tone } = Astro.props;
+---
+<div class:list={['mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-rule pb-4', tone && `tone-${tone}`]}>
+  <div class="min-w-0">
+    <p class="eyebrow flex items-center gap-2">
+      <span class="inline-block h-2.5 w-2.5 rounded-full bg-tone" aria-hidden="true"></span>
+      {number && <span class="font-semibold text-tone">{number} —</span>}{label}
+    </p>
+    {title && <h2 id={id} class="mt-3 text-2xl sm:text-3xl">{title}</h2>}
+  </div>
+  {href && <a href={href} class="link-underline inline-block shrink-0 py-1 text-sm font-medium text-tone">{linkText} <span aria-hidden="true">→</span></a>}
+</div>

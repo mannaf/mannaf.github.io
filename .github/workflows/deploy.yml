@@ -1,0 +1,53 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '10 18 * * *' # daily at 00:10 Bangladesh time: moves finished events to "Past"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # full history: needed for 'Last updated' dates
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check placeholders
+        run: npm run check:placeholders
+        env:
+          # 'true'  = publish even if [[PLACEHOLDER …]] text remains (shown highlighted on the site).
+          # 'false' = block deployment until every placeholder is replaced. Switch to 'false' once content is complete.
+          ALLOW_PLACEHOLDERS: 'true'
+      - name: Unit tests (sight-angle model)
+        run: npm test
+      - name: Type-check and build
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,22 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+---
+<PageLayout tone="sky" searchable={false} title="Search" eyebrow="Search" intro="Search publications, research, teaching material and news.">
+  <div id="search" class="pagefind-academic"></div>
+  <noscript><p class="text-muted">Search requires JavaScript. Browse via the menu instead.</p></noscript>
+</PageLayout>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!window.PagefindUI) {
+      document.getElementById('search').innerHTML = '<p style="color:var(--muted)">The search index is created during the production build (<code>npm run build</code>), so search is not available in <code>npm run dev</code>.</p>';
+      return;
+    }
+    const q = new URLSearchParams(location.search).get('q') || '';
+    const ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false });
+    if (q) ui.triggerSearch(q);
+    const label = () => document.querySelector('#search .pagefind-ui__search-input')?.setAttribute('aria-label', 'Search the site');
+    label(); setTimeout(label, 300);
+  });
+</script>

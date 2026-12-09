@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import PubItem from '@/components/publications/PubItem.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import { getProfile, profileLinkLabels } from '@/lib/site';
+import { isPublished } from '@/lib/format';
+
+const { data: p } = await getProfile();
+const pubs = (await getCollection('publications', isPublished)).sort((a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
+const years = [...new Set(pubs.map((x) => x.data.year))];
+const typeLabel: Record<string, string> = { journal: 'Journal articles', conference: 'Conference papers', chapter: 'Book chapters', book: 'Books', preprint: 'Preprints', thesis: 'Theses' };
+const types = [...new Set(pubs.map((x) => x.data.type))];
+const scholar = p.links.scholar;
+const searchText = (x: (typeof pubs)[number]) => [x.data.title, x.data.authors.join(' '), x.data.venue, x.data.keywords.join(' '), x.data.doi ?? ''].join(' ').toLowerCase();
+---
+<PageLayout tone="coral" title="Publications" eyebrow="Research" intro={`${pubs.length} peer-reviewed publications on nonlinear dynamics, soliton theory and mathematical modeling.`}>
+  {pubs.length === 0 ? <EmptyState what="publications" /> : (
+    <>
+      <form data-pub-filters class="mb-10 grid gap-4 rounded-md border border-rule bg-surface p-5 sm:grid-cols-[1fr_auto_auto] sm:items-end" role="search" onsubmit="return false">
+        <label class="block text-sm">
+          <span class="eyebrow mb-2 block">Search</span>
+          <input type="search" name="q" placeholder="Title, author, journal, keyword…" class="w-full rounded-md border border-rule bg-paper px-3 py-2 text-ink placeholder:text-muted focus:border-accent focus:outline-none" />
+        </label>
+        <label class="block text-sm">
+          <span class="eyebrow mb-2 block">Year</span>
+          <select name="year" class="w-full rounded-md border border-rule bg-paper px-3 py-2 text-ink sm:w-32">
+            <option value="">All years</option>
+            {years.map((y) => <option value={y}>{y}</option>)}
+          </select>
+        </label>
+        <label class="block text-sm">
+          <span class="eyebrow mb-2 block">Type</span>
+          <select name="type" class="w-full rounded-md border border-rule bg-paper px-3 py-2 text-ink sm:w-48">
+            <option value="">All types</option>
+            {types.map((t) => <option value={t}>{typeLabel[t] ?? t}</option>)}
+          </select>
+        </label>
+        <button type="submit" class="sr-only">Apply filters</button>
+      </form>
+
+      <p class="mb-6 text-sm text-muted" aria-live="polite"><span data-pub-count>{pubs.length}</span> of {pubs.length} shown
+        {scholar && <> · <a href={scholar} target="_blank" rel="noopener" class="link-underline">{profileLinkLabels.scholar} profile</a></>}
+      </p>
+
+      {years.map((y) => (
+        <section data-year-group={y} class="mb-10">
+          <h2 class="mb-4 flex items-baseline gap-3 border-b border-rule pb-2 font-serif text-2xl">{y}
+            <span class="font-sans text-xs text-muted" data-year-count>{pubs.filter((x) => x.data.year === y).length}</span></h2>
+          <ol class="space-y-3">
+            {pubs.filter((x) => x.data.year === y).map((pub) => (
+              <PubItem pub={pub} showYear={false} cite data-pub="" data-year={pub.data.year} data-type={pub.data.type} data-text={searchText(pub)} />
+            ))}
+          </ol>
+        </section>
+      ))}
+      <p data-pub-empty hidden class="py-10 text-center text-muted">No publications match these filters.</p>
+    </>
+  )}
+</PageLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-pub-filters]');
+  if (form) {
+    const items = [...document.querySelectorAll<HTMLElement>('[data-pub]')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-year-group]')];
+    const count = document.querySelector('[data-pub-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-pub-empty]')!;
+    const params = new URLSearchParams(location.search);
+    for (const k of ['q', 'year', 'type']) { const el = form.elements.namedItem(k) as HTMLInputElement | null; if (el && params.get(k)) el.value = params.get(k)!; }
+    const apply = () => {
+      const fd = new FormData(form);
+      const q = String(fd.get('q') ?? '').trim().toLowerCase();
+      const year = String(fd.get('year') ?? ''); const type = String(fd.get('type') ?? '');
+      const terms = q.split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const el of items) {
+        const ok = (!year || el.dataset.year === year) && (!type || el.dataset.type === type) && terms.every((t) => el.dataset.text!.includes(t));
+        el.hidden = !ok; if (ok) shown++;
+      }
+      for (const g of groups) {
+        const n = g.querySelectorAll('[data-pub]:not([hidden])').length;
+        g.hidden = n === 0; g.querySelector('[data-year-count]')!.textContent = String(n);
+      }
+      count.textContent = String(shown); empty.hidden = shown > 0;
+      const next = new URLSearchParams(); if (q) next.set('q', q); if (year) next.set('year', year); if (type) next.set('type', type);
+      history.replaceState(null, '', next.size ? `?${next}` : location.pathname);
+    };
+    form.addEventListener('input', apply); apply();
+  }
+</script>

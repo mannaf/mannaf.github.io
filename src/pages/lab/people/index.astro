@@ -1,0 +1,66 @@
+---
+import LabLayout from '@/layouts/LabLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import PICard from '@/components/lab/PICard.astro';
+import PersonCard from '@/components/lab/PersonCard.astro';
+import { PEOPLE_CATEGORIES, PEOPLE_FILTER_THRESHOLD } from '@/data/lab';
+import { listedPeople, memberships, CATEGORY_ORDER } from '@/lib/people';
+
+const people = await listedPeople();
+const member = await memberships();
+const shown = CATEGORY_ORDER.filter((c) => PEOPLE_CATEGORIES[c].show);
+const by = (status: 'current' | 'alumni') =>
+  shown.map((c) => ({ c, list: people.filter((p) => p.data.status === status && p.data.category === c) })).filter((g) => g.list.length > 0);
+const current = by('current');
+const alumni = by('alumni');
+const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD;
+const present = shown.filter((c) => people.some((p) => p.data.category === c));
+---
+<LabLayout title="People" eyebrow="Mannaf Lab" intro="The principal investigator, current members and alumni of Mannaf Lab.">
+  <PICard />
+
+  {useFilter && (
+    <div class="mt-12 flex flex-wrap items-center gap-2" role="group" aria-label="Filter people by category" data-people-filter>
+      <span class="eyebrow mr-2">Show</span>
+      <button type="button" data-cat="" aria-pressed="true" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">Everyone</button>
+      {present.map((c) => <button type="button" data-cat={c} aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">{PEOPLE_CATEGORIES[c].label}</button>)}
+    </div>
+  )}
+
+  {current.length > 0 && (
+    <section class="mt-16" aria-labelledby="cur-h" data-people-section>
+      <SectionHeader number="01" label="Current members" title="Current members" id="cur-h" />
+      {current.map(({ c, list }) => (
+        <div class="mb-12" data-group={c}>
+          <h3 class="mb-4 font-serif text-xl">{PEOPLE_CATEGORIES[c].label} <span class="font-sans text-sm text-muted">({list.length})</span></h3>
+          <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((p) => <PersonCard person={p} memberships={member.get(p.id)} />)}</div>
+        </div>
+      ))}
+    </section>
+  )}
+
+  {alumni.length > 0 && (
+    <section class="mt-16" aria-labelledby="alu-h" data-people-section>
+      <SectionHeader number={current.length > 0 ? '02' : '01'} label="Alumni" title="Alumni" id="alu-h" />
+      {alumni.map(({ c, list }) => (
+        <div class="mb-12" data-group={c}>
+          <h3 class="mb-4 font-serif text-xl">{PEOPLE_CATEGORIES[c].alumniLabel} <span class="font-sans text-sm text-muted">({list.length})</span></h3>
+          <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((p) => <PersonCard person={p} memberships={member.get(p.id)} />)}</div>
+        </div>
+      ))}
+    </section>
+  )}
+</LabLayout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-people-filter]');
+  if (bar) {
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const cat = b.dataset.cat ?? '';
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = !!cat && g.dataset.group !== cat));
+      document.querySelectorAll<HTMLElement>('[data-people-section]').forEach((s) => (s.hidden = !s.querySelector('[data-group]:not([hidden])')));
+    }));
+  }
+</script>

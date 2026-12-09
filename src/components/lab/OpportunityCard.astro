@@ -1,0 +1,36 @@
+---
+/** One opportunity. Closed: title, summary, areas + "Not currently recruiting". Open: full details + apply button. */
+import type { CollectionEntry } from 'astro:content';
+import { getEntries } from 'astro:content';
+import Text from '@/components/ui/Text.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { LAB } from '@/data/lab';
+interface Props { op: CollectionEntry<'opportunities'> }
+const { op } = Astro.props;
+const d = op.data;
+const open = d.status === 'open';
+const funds = (await getEntries(d.funding)).filter((f) => f && f.data.verified);
+const mail = `mailto:${LAB.contactEmail}?subject=${encodeURIComponent(d.subject ?? `${d.title} — ${LAB.name}`)}`;
+const deadline = d.deadline?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<article class:list={['rounded-lg border bg-surface p-6 sm:p-7', open ? 'border-tone/50' : 'border-rule']} id={op.id}>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <h3 class="font-serif text-2xl leading-snug">{d.title}</h3>
+    {open
+      ? <span class="tone-green rounded-full bg-tone px-3 py-1 text-xs font-semibold text-white dark:text-paper">Open{deadline && ` · apply by ${deadline}`}</span>
+      : <span class="rounded-full border border-rule px-3 py-1 text-xs font-medium text-muted">Not currently recruiting</span>}
+  </div>
+  {d.summary && <p class="mt-3 text-muted"><Text value={d.summary} /></p>}
+  {d.areas.length > 0 && <ul class="mt-4 flex flex-wrap gap-2" aria-label="Research areas">{d.areas.map((a) => <li><Tag auto={a}>{a}</Tag></li>)}</ul>}
+  {open && (
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
+      {d.eligibility.length > 0 && <div><p class="eyebrow mb-2">Eligibility</p><ul class="list-disc space-y-1 pl-5 text-[0.95rem] marker:text-tone">{d.eligibility.map((e) => <li><Text value={e} /></li>)}</ul></div>}
+      {d.topics.length > 0 && <div><p class="eyebrow mb-2">Possible topics</p><ul class="list-disc space-y-1 pl-5 text-[0.95rem] marker:text-tone">{d.topics.map((t) => <li><Text value={t} /></li>)}</ul></div>}
+      {d.supervision && <div><p class="eyebrow mb-2">Supervision</p><p class="text-[0.95rem]"><Text value={d.supervision} /></p></div>}
+      {funds.length > 0 && <div><p class="eyebrow mb-2">Possible funding</p><ul class="space-y-1 text-[0.95rem]">{funds.map((f) => <li>{f!.data.url ? <a href={f!.data.url} target="_blank" rel="noopener" class="link-underline">{f!.data.name}</a> : f!.data.name}</li>)}</ul></div>}
+    </div>
+  )}
+  {open && (
+    <a href={mail} class="tone-indigo mt-6 inline-flex items-center gap-2 rounded-md bg-tone px-4 py-2 text-sm font-medium text-white no-underline transition hover:opacity-90 dark:text-paper">Email to apply <span aria-hidden="true">→</span></a>
+  )}
+</article>

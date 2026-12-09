@@ -1,0 +1,9 @@
+---
+/** Shown when a collection has no entries yet. */
+interface Props { what: string; guide?: string }
+const { what, guide = 'docs/CONTENT_GUIDE.md' } = Astro.props;
+---
+<div class="rounded-md border border-dashed border-rule px-6 py-10 text-center text-muted">
+  <p>No {what} published yet.</p>
+  {import.meta.env.DEV && <p class="mt-2 text-sm">Add a file as described in <code>{guide}</code>.</p>}
+</div>

@@ -1,0 +1,42 @@
+---
+/** News list, paginated: /news/, /news/2/, … (items per page: src/data/settings.ts). */
+import type { GetStaticPaths, Page } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import NewsItem from '@/components/news/NewsItem.astro';
+import Tag from '@/components/ui/Tag.astro';
+import Pagination from '@/components/ui/Pagination.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import { isPublished } from '@/lib/format';
+import { NEWS_PER_PAGE } from '@/data/settings';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const news = (await getCollection('news', isPublished)).sort((a, b) => +b.data.date - +a.data.date);
+  const tags = [...new Set(news.flatMap((n) => n.data.tags))].sort();
+  return paginate(news, { pageSize: NEWS_PER_PAGE, props: { tags, total: news.length } });
+}) satisfies GetStaticPaths;
+
+interface Props { page: Page<CollectionEntry<'news'>>; tags: string[]; total: number }
+const { page, tags, total } = Astro.props;
+const items = page.data;
+const years = [...new Set(items.map((n) => n.data.date.getUTCFullYear()))];
+const pageNote = page.lastPage > 1 ? ` (page ${page.currentPage} of ${page.lastPage})` : '';
+---
+<PageLayout tone="sky" title={page.currentPage === 1 ? 'News' : `News — page ${page.currentPage}`} eyebrow="News" intro={`Talks, publications, teaching and other updates${pageNote}.`}>
+  {total === 0 ? <EmptyState what="news" /> : (
+    <>
+      <div class="mb-10 flex flex-wrap items-center gap-2 text-sm">
+        <span class="eyebrow mr-2">Topics</span>
+        {tags.map((t) => <Tag auto={t} href={`/news/tags/${t}/`}>{t}</Tag>)}
+        <a href="/rss.xml" class="link-underline ml-auto inline-block py-1 text-sm">RSS feed</a>
+      </div>
+      {years.map((y) => (
+        <section class="mb-12" aria-labelledby={`y${y}`}>
+          <h2 id={`y${y}`} class="border-b border-rule pb-2 font-serif text-2xl">{y}</h2>
+          <ol class="divide-y divide-rule">{items.filter((n) => n.data.date.getUTCFullYear() === y).map((item) => <NewsItem item={item} />)}</ol>
+        </section>
+      ))}
+      <Pagination current={page.currentPage} last={page.lastPage} base="/news/" />
+    </>
+  )}
+</PageLayout>

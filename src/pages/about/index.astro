@@ -1,0 +1,71 @@
+---
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { personSchema } from '@/lib/schema';
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Timeline from '@/components/ui/Timeline.astro';
+import ProfilePhoto from '@/components/ui/ProfilePhoto.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { render } from 'astro:content';
+import { getProfile } from '@/lib/site';
+
+const profile = await getProfile();
+const p = profile.data;
+const { Content: Bio } = await render(profile);
+const positions = p.positions.map((x) => ({
+  period: `${x.start} – ${x.current ? 'Present' : x.end}`, title: x.title,
+  subtitle: [x.department, x.institution].filter(Boolean).join(', '), detail: x.location, points: x.duties, current: x.current,
+}));
+const education = p.education.map((e) => ({
+  period: [e.start, e.end].filter(Boolean).join(' – '), title: e.degree, subtitle: e.institution,
+  detail: e.result, points: e.thesis ? [`Thesis: ${e.thesis}`] : [],
+}));
+---
+<PageLayout tone="teal" title="About" eyebrow="Biography" intro={p.headline}>
+  <JsonLd slot="head" data={personSchema(p)} />
+  <div class="grid gap-14 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div class="prose-academic max-w-(--container-prose)"><Bio /></div>
+    {p.photo && (
+      <div class="order-first lg:order-none"><ProfilePhoto src={p.photo} alt={p.photoAlt ?? p.name} sizes="(min-width: 1024px) 300px, 192px" class="aspect-[3/4] w-48 rounded-md object-cover lg:w-full" /></div>
+    )}
+  </div>
+
+  <section class="mt-20" aria-labelledby="exp-h">
+    <SectionHeader number="01" label="Experience" title="Academic positions" id="exp-h" />
+    <Timeline items={positions} />
+  </section>
+
+  <section class="mt-20" aria-labelledby="edu-h">
+    <SectionHeader number="02" label="Education" title="Education" id="edu-h" />
+    <Timeline items={education} />
+  </section>
+
+  <section class="mt-20 grid gap-12 lg:grid-cols-2" aria-label="Skills and languages">
+    <div>
+      <SectionHeader number="03" label="Skills" title="Technical skills" />
+      <dl class="space-y-5">
+        {p.skills.map((s) => <div><dt class="eyebrow mb-2">{s.group}</dt><dd><ul class="flex flex-wrap gap-2">{s.items.map((i) => <li><Tag auto={i}>{i}</Tag></li>)}</ul></dd></div>)}
+      </dl>
+    </div>
+    <div>
+      <SectionHeader number="04" label="Languages" title="Languages" />
+      <dl class="divide-y divide-rule border-y border-rule">
+        {p.languages.map((l) => <div class="flex justify-between gap-6 py-3"><dt class="font-medium">{l.name}</dt><dd class="text-right text-muted">{l.level}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  {p.training.length > 0 && (
+    <section class="mt-20" aria-labelledby="train-h">
+      <SectionHeader number="05" label="Professional development" title="Training and workshops" id="train-h" />
+      <ul class="grid gap-x-10 gap-y-4 md:grid-cols-2">
+        {p.training.map((t) => (
+          <li class="border-l-2 border-rule pl-4">
+            <p class="text-ink">{t.title}</p>
+            <p class="text-sm text-muted">{t.kind === 'workshop' ? 'Workshop · ' : ''}{t.provider}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</PageLayout>

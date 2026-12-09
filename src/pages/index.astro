@@ -1,0 +1,219 @@
+---
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { personSchema, websiteSchema } from '@/lib/schema';
+/** Home: identity first, then short sections that each link to a full page. Empty sections hide automatically. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Card from '@/components/ui/Card.astro';
+import Tag from '@/components/ui/Tag.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import WaveDivider from '@/components/ui/WaveDivider.astro';
+import ProfilePhoto from '@/components/ui/ProfilePhoto.astro';
+import PubItem from '@/components/publications/PubItem.astro';
+import NewsItem from '@/components/news/NewsItem.astro';
+import { getProfile, profileLinkLabels } from '@/lib/site';
+import { HOME } from '@/data/settings';
+import { ACADEMIC_PROFILE, activeMode, profileActive, PROFILE_PATH } from '@/data/academic-profile';
+import { byOrder, isPublished } from '@/lib/format';
+import type { Tone } from '@/lib/tone';
+
+const { data: p } = await getProfile();
+const [current, ...others] = p.positions;
+const visiting = others.find((x) => x.current);
+const latestDegree = p.education[0];
+const profileLinks = Object.entries(p.links).filter(([, v]) => v) as [string, string][];
+const firstBioParagraph = (await getProfile()).body?.trim().split(/\n\s*\n/)[0] ?? '';
+
+const research = (await getCollection('research', isPublished)).sort(byOrder).slice(0, HOME.research);
+const allPubs = await getCollection('publications', isPublished);
+const selected = allPubs.filter((x) => x.data.featured).sort((a, b) => b.data.year - a.data.year).slice(0, HOME.publications);
+const courses = (await getCollection('courses', (e) => isPublished(e) && e.data.status === 'current')).sort(byOrder);
+const coursesByInstitution = Object.entries(Object.groupBy(courses, (c) => c.data.institution));
+const teams = (await getCollection('teams', isPublished)).sort(byOrder).slice(0, HOME.teams);
+const groups = (await getCollection('student-groups', isPublished)).sort(byOrder).slice(0, HOME.groups);
+const books = (await getCollection('books', isPublished)).sort(byOrder).slice(0, HOME.books);
+const resourceCount = (await getCollection('resources', isPublished)).length;
+const news = (await getCollection('news', isPublished)).sort((a, b) => +b.data.date - +a.data.date).slice(0, HOME.news);
+
+const facts = [
+  current && { label: 'Current position', title: current.title, text: current.institution },
+  visiting && { label: 'Visiting position', title: visiting.title, text: visiting.institution },
+  latestDegree && { label: 'Education', title: latestDegree.degree, text: `${latestDegree.institution.replace(', Bangladesh', '')}, ${latestDegree.end}` },
+  ACADEMIC_PROFILE.profileMode === 'phd-applicant' && p.openTo
+    ? { label: 'Prospective PhD', title: 'Open to PhD positions', text: 'Collective behavior & complex systems', href: PROFILE_PATH }
+    : profileActive && activeMode
+      ? { label: 'Academic profile', title: activeMode.heading, text: 'Research, positions and publications', href: PROFILE_PATH }
+      : { label: 'Research focus', title: 'Collective behavior', text: 'Complex systems & nonlinear dynamics', href: '/research/' },
+].filter(Boolean) as { label: string; title: string; text: string; href?: string }[];
+const factTones: Tone[] = ['teal', 'indigo', 'coral', 'green'];
+let n = 0;
+const num = () => String(++n).padStart(2, '0');
+---
+<BaseLayout type="profile">
+  <JsonLd slot="head" data={[personSchema(p), websiteSchema()]} />
+  <!-- Hero -->
+  <section class="tone-teal relative overflow-hidden border-b border-rule bg-[radial-gradient(ellipse_at_top_left,var(--c-teal-soft),transparent_55%),radial-gradient(ellipse_at_bottom_right,var(--c-indigo-soft),transparent_50%)]">
+    <div class="container-page grid items-center gap-8 pt-10 sm:gap-12 pb-16 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 lg:pb-20">
+      <div>
+        <p class="eyebrow reveal flex flex-wrap items-center gap-x-2"><span class="text-[var(--c-teal)]">Applied Mathematics</span><span aria-hidden="true">·</span><span class="text-[var(--c-indigo)]">Collective Behavior</span><span aria-hidden="true">·</span><span class="text-[var(--c-coral)]">Complex Systems</span></p>
+        <h1 class="reveal mt-5 text-[2.6rem] leading-[1.05] sm:text-[3.5rem]">{p.name}</h1>
+        <p class="reveal mt-3 font-serif text-xl italic text-muted">{current?.title}, {current?.institution}</p>
+        <p class="reveal mt-7 max-w-2xl text-lg leading-relaxed text-ink">{p.tagline}</p>
+        <ul class="reveal mt-6 flex flex-wrap gap-2" aria-label="Research focus">
+          {p.focus.map((f) => <li><Tag auto={f}>{f}</Tag></li>)}
+        </ul>
+        <div class="reveal mt-9 flex flex-wrap gap-3">
+          <Button href="/research/" variant="primary">Explore my research <span aria-hidden="true">→</span></Button>
+          {p.cv ? <Button href={p.cv} download>Download CV</Button> : <Button href={profileActive ? PROFILE_PATH : '/research/'}>{activeMode?.navLabel ?? 'Research'}</Button>}
+          <Button href="/contact/" variant="ghost">Contact</Button>
+        </div>
+      </div>
+      {p.photo && (
+        <figure class="reveal relative order-first w-40 sm:w-52 lg:order-none lg:w-full">
+          <div class="absolute -right-3 -bottom-3 h-full w-full rounded-md bg-[var(--c-coral-soft)] ring-1 ring-[var(--c-coral)]/40" aria-hidden="true"></div>
+          <ProfilePhoto src={p.photo} alt={p.photoAlt ?? p.name} priority sizes="(min-width: 1024px) 340px, 208px" class="relative aspect-[3/4] w-full rounded-md object-cover shadow-[0_20px_40px_-24px_rgb(0_0_0/0.35)]" />
+        </figure>
+      )}
+    </div>
+    <WaveDivider multi class="absolute inset-x-0 bottom-0 h-10 opacity-80" />
+  </section>
+
+  <!-- Key facts -->
+  <section aria-label="At a glance" class="container-page -mt-px py-12">
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {facts.map((f, i) => (
+        <li class:list={['reveal group relative flex flex-col rounded-md border border-rule border-t-[3px] border-t-tone bg-surface px-5 py-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition sm:py-6', `tone-${factTones[i % 4]}`, f.href && 'hover:border-x-tone/40 hover:border-b-tone/40']}>
+          <p class="text-xs font-semibold uppercase tracking-[0.1em] text-tone">{f.label}</p>
+          <p class="mt-3 font-serif text-lg leading-snug text-ink">{f.href ? <a href={f.href} class="text-inherit no-underline after:absolute after:inset-0">{f.title}</a> : f.title}</p>
+          <p class="mt-1 text-sm text-muted">{f.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- About -->
+  <section class="container-page py-14 sm:py-20" aria-labelledby="about-h">
+    <SectionHeader tone="teal" number={num()} label="About" title="Research profile" id="about-h" href="/about/" linkText="More about me" />
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <p class="reveal max-w-(--container-prose) text-lg leading-relaxed">{firstBioParagraph}</p>
+      <div class="reveal">
+        <p class="eyebrow mb-4">Research interests</p>
+        <ul class="space-y-2 border-l border-rule pl-4 text-[0.95rem] text-muted">
+          {p.researchInterests.map((r) => <li>{r}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Research -->
+  {research.length > 0 && (
+    <section class="tone-indigo border-y border-rule bg-surface py-14 sm:py-20" aria-labelledby="research-h">
+      <div class="container-page">
+        <SectionHeader tone="indigo" number={num()} label="Research" title="Current research" id="research-h" href="/research/" linkText="All research" />
+        <div class="grid gap-6 md:grid-cols-2">
+          {research.map((r) => (
+            <Card href={`/research/${r.id}/`} eyebrow={r.data.status === 'ongoing' ? 'Ongoing' : r.data.status} title={r.data.title} summary={r.data.summary}>
+              <ul class="mt-5 flex flex-wrap gap-2">{r.data.themes.slice(0, 4).map((t) => <li><Tag auto={t}>{t}</Tag></li>)}</ul>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Selected publications -->
+  {selected.length > 0 && (
+    <section class="tone-coral container-page py-14 sm:py-20" aria-labelledby="pubs-h">
+      <SectionHeader tone="coral" number={num()} label="Publications" title="Selected publications" id="pubs-h" href="/publications/" linkText={`All ${allPubs.length} publications`} />
+      <p class="-mt-4 mb-6 text-sm text-muted">First-author journal articles.</p>
+      <ol class="space-y-3">{selected.map((pub) => <PubItem pub={pub} />)}</ol>
+    </section>
+  )}
+
+  <!-- Teaching -->
+  {courses.length > 0 && (
+    <section class="tone-amber border-y border-rule bg-[var(--c-amber-soft)]/40 py-14 sm:py-20" aria-labelledby="teaching-h">
+      <div class="container-page">
+        <SectionHeader tone="amber" number={num()} label="Teaching" title="Courses this year" id="teaching-h" href="/teaching/" linkText="Teaching & notes" />
+        <div class="grid gap-10 md:grid-cols-2">
+          {coursesByInstitution.map(([inst, list]) => (
+            <div class="reveal">
+              <p class="eyebrow mb-3">{inst}</p>
+              <ul class="divide-y divide-rule border-y border-rule">
+                {list!.map((c) => (
+                  <li><a href={`/teaching/${c.id}/`} class="flex items-center justify-between gap-4 py-3 text-ink no-underline transition hover:text-tone">
+                    <span class="font-serif text-lg">{c.data.title}</span><span aria-hidden="true" class="text-muted">→</span>
+                  </a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Mentoring -->
+  {(teams.length > 0 || groups.length > 0) && (
+    <section class="tone-green container-page py-14 sm:py-20" aria-labelledby="mentoring-h">
+      <SectionHeader tone="indigo" number={num()} label="Mannaf Lab" title="Research group and mentoring" id="mentoring-h" href="/lab/" linkText="Visit Mannaf Lab" />
+      <div class="grid gap-6 md:grid-cols-2">
+        {teams.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} />)}
+        {groups.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow="Student group" title={g.data.name} summary={g.data.summary} />)}
+      </div>
+      <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+        <a href="/teams/" class="link-underline inline-block py-1">All research teams →</a>
+        <a href="/groups/" class="link-underline inline-block py-1">All student groups →</a>
+      </div>
+    </section>
+  )}
+
+  <!-- Books & resources -->
+  {(books.length > 0 || resourceCount > 0) && (
+    <section class="tone-rose border-y border-rule bg-surface py-14 sm:py-20" aria-labelledby="books-h">
+      <div class="container-page">
+        <SectionHeader tone="rose" number={num()} label="Books & resources" title="Books and learning material" id="books-h" />
+        <div class="grid gap-6 md:grid-cols-[1fr_1fr]">
+          {books.map((b) => (
+            <Card href="/books/" eyebrow={b.data.status === 'published' ? `Book · ${b.data.year ?? ''}` : b.data.status.replace('-', ' ')} title={b.data.title} summary={b.data.publisher} />
+          ))}
+          <a href="/resources/" class="tone-amber group flex flex-col justify-between rounded-md border border-dashed border-tone/50 bg-tone-soft/40 p-6 text-ink no-underline transition hover:border-tone">
+            <div>
+              <p class="eyebrow mb-3">Resources</p>
+              <p class="font-serif text-xl">Lecture notes, slides and downloads for students</p>
+            </div>
+            <span class="mt-6 text-sm font-medium text-tone">Browse resources →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- News -->
+  {news.length > 0 && (
+    <section class="tone-sky container-page py-14 sm:py-20" aria-labelledby="news-h">
+      <SectionHeader tone="sky" number={num()} label="News" title="Recent news" id="news-h" href="/news/" linkText="All news" />
+      <ol class="divide-y divide-rule">{news.map((item) => <NewsItem item={item} />)}</ol>
+    </section>
+  )}
+
+  <!-- Contact -->
+  <section class="container-page pb-20" aria-labelledby="contact-h">
+    <WaveDivider multi class="mb-12" />
+    <div class="tone-indigo relative grid gap-10 overflow-hidden rounded-md border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-8 sm:p-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <div>
+        <p class="eyebrow">Get in touch</p>
+        <h2 id="contact-h" class="mt-3 text-3xl">Open to PhD positions and research collaboration</h2>
+        <p class="mt-4 text-muted">Prospective supervisors, collaborators and students are welcome to contact me.</p>
+        <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {profileLinks.map(([k, href]) => <li><a href={href} class="link-underline" rel="me noopener" target="_blank">{profileLinkLabels[k] ?? k}</a></li>)}
+        </ul>
+      </div>
+      <div class="flex flex-col gap-3 lg:items-end">
+        <Button href={`mailto:${p.email}`} variant="primary">{p.email}</Button>
+        {p.altEmail && <a href={`mailto:${p.altEmail}`} class="link-underline inline-block py-1 text-sm">{p.altEmail}</a>}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

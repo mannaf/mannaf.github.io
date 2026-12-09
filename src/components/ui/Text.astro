@@ -1,0 +1,13 @@
+---
+/**
+ * Renders a string, turning "[[PLACEHOLDER: …]]" into a highlighted marker.
+ * Deployment is blocked while placeholders remain (scripts/check-placeholders.mjs).
+ */
+interface Props { value?: string | null }
+const { value = '' } = Astro.props;
+const parts = (value ?? '').split(/(\[\[PLACEHOLDER:?\s*[^\]]*\]\])/g).filter(Boolean);
+---
+{parts.map((p) => {
+  const m = p.match(/^\[\[PLACEHOLDER:?\s*([^\]]*)\]\]$/);
+  return m ? <span class="placeholder" title="Placeholder — replace before publishing">{m[1] || 'To be added'}</span> : p;
+})}

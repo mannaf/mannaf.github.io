@@ -1,0 +1,12 @@
+---
+/** Cover image of a detail page. Reads the file's real size at build time so the page doesn't jump while it loads. */
+import sharp from 'sharp';
+import { existsSync } from 'node:fs';
+interface Props { src: string; alt?: string; class?: string }
+const { src, alt = '', class: cls = 'rounded-md' } = Astro.props;
+let width: number | undefined, height: number | undefined;
+if (src.startsWith('/') && existsSync(`public${src}`)) {
+  try { ({ width, height } = await sharp(`public${src}`).metadata()); } catch { /* unreadable image: no size hints */ }
+}
+---
+<img src={src} alt={alt} width={width} height={height} class:list={['h-auto max-w-full', cls]} />

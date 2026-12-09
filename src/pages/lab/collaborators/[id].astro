@@ -1,0 +1,37 @@
+---
+/** Collaborator profile — only for collaborators with a biography, projects or joint papers. */
+import { getEntries, render } from 'astro:content';
+import DetailLayout from '@/layouts/DetailLayout.astro';
+import Avatar from '@/components/lab/Avatar.astro';
+import Tag from '@/components/ui/Tag.astro';
+import PubItem from '@/components/publications/PubItem.astro';
+import { collaboratorInfo } from '@/lib/collab';
+import { isPublished } from '@/lib/format';
+
+export async function getStaticPaths() {
+  return (await collaboratorInfo()).filter((x) => x.hasProfile).map((x) => ({ params: { id: x.c.id }, props: x }));
+}
+const { c, coauthorQuery } = Astro.props;
+const d = c.data;
+const { Content } = await render(c);
+const projects = (await getEntries(d.projects)).filter(Boolean).filter(isPublished);
+const listed = (await getEntries(d.publications)).filter(Boolean).filter(isPublished);
+const aff = [d.department, d.institution, d.country].filter(Boolean).join(', ');
+const linkLabels: Record<string, string> = { website: 'Website', orcid: 'ORCID', scholar: 'Google Scholar', linkedin: 'LinkedIn' };
+const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][];
+---
+<DetailLayout tone="indigo" title={d.name} description={`${d.name}${aff ? `, ${aff}` : ''} — collaborator of Mannaf Lab.`} eyebrow="Collaborator"
+  crumbs={[{ label: 'Mannaf Lab', href: '/lab/' }, { label: 'Collaborators', href: '/lab/collaborators/' }, { label: d.name }]}>
+  <div slot="lead" class="mt-6 flex items-center gap-5">
+    <Avatar name={d.name} photo={d.photo} size="md" />
+    <div>{d.designation && <p class="text-ink">{d.designation}</p>}{aff && <p class="text-muted">{aff}</p>}</div>
+  </div>
+  <Content />
+  {d.interests.length > 0 && (<><h2>Research interests</h2><ul class="not-prose flex flex-wrap gap-2">{d.interests.map((i) => <li><Tag auto={i}>{i}</Tag></li>)}</ul></>)}
+  {projects.length > 0 && (<><h2>Joint research projects</h2><ul>{projects.map((r) => <li><a href={`/research/${r.id}/`}>{r.data.title}</a></li>)}</ul></>)}
+  {listed.length > 0 && (<><h2>Related publications</h2><ol class="not-prose space-y-3">{listed.map((p) => <PubItem pub={p} />)}</ol></>)}
+  {coauthorQuery && <p><a href={`/publications/?q=${encodeURIComponent(coauthorQuery)}`}>All joint publications →</a></p>}
+  <Fragment slot="aside">
+    {links.length > 0 && <div><p class="eyebrow mb-2">Profiles</p><ul class="space-y-1">{links.map(([k, href]) => <li><a href={href} target="_blank" rel="noopener" class="link-underline">{linkLabels[k] ?? k} ↗</a></li>)}</ul></div>}
+  </Fragment>
+</DetailLayout>

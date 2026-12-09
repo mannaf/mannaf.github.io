@@ -1,0 +1,34 @@
+---
+/**
+ * Signature divider: a fine baseline with soliton pulses, u(x) = A·sech²(k(x − x₀)).
+ * Default: one pulse in the current tone. `multi`: several pulses in palette colours.
+ */
+interface Props { class?: string; position?: number; multi?: boolean }
+const { class: cls = '', position = 0.18, multi = false } = Astro.props;
+const W = 1200, H = 34, base = H - 2;
+const pulses = multi
+  ? [
+      { x: 0.12, a: 26, k: 0.05, c: 'var(--c-teal)' },
+      { x: 0.3, a: 16, k: 0.07, c: 'var(--c-indigo)' },
+      { x: 0.48, a: 30, k: 0.045, c: 'var(--c-coral)' },
+      { x: 0.66, a: 14, k: 0.08, c: 'var(--c-amber)' },
+      { x: 0.8, a: 22, k: 0.055, c: 'var(--c-green)' },
+      { x: 0.93, a: 12, k: 0.09, c: 'var(--c-rose)' },
+    ]
+  : [{ x: position, a: 24, k: 0.045, c: 'var(--tone)' }];
+const curve = (x0: number, a: number, k: number) => {
+  const pts: string[] = [];
+  const span = 3.2 / k;
+  for (let x = Math.max(0, x0 - span); x <= Math.min(W, x0 + span); x += 3) {
+    const s = 1 / Math.cosh(k * (x - x0));
+    pts.push(`${x.toFixed(1)},${(base - a * s * s).toFixed(2)}`);
+  }
+  return pts.join(' ');
+};
+---
+<svg class:list={['block h-8 w-full', cls]} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <line x1="0" y1={base} x2={W} y2={base} stroke="var(--rule)" stroke-width="1" vector-effect="non-scaling-stroke" />
+  {pulses.map((p) => (
+    <polyline points={curve(p.x * W, p.a, p.k)} fill="none" stroke={p.c} stroke-width="1.75" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+  ))}
+</svg>

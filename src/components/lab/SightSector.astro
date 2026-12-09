@@ -1,0 +1,185 @@
+---
+/**
+ * Animated sight-angle model — the MATLAB frame loop running in the browser (logic in src/lib/sight.ts).
+ *   variant="interactive": figure with box, legend, live read-out and controls (research pages; usable in .mdx as <SightSector />)
+ *   variant="hero":        decorative version for dark headers (no controls, light colours)
+ * Respects prefers-reduced-motion (starts paused), pauses when off-screen or when the tab is hidden.
+ */
+import { DEFAULTS as D } from '@/lib/sight';
+interface Props {
+  variant?: 'interactive' | 'hero';
+  sight?: number; radius?: number; points?: number; heading?: number; center?: [number, number]; seed?: number;
+  caption?: string; class?: string;
+}
+const { variant = 'interactive', sight = D.SIGHT_ANGLE, radius = D.RADIUS, points = D.N_POINTS, heading = D.START_HEADING,
+  center = D.CENTER, seed = D.SEED, caption, class: cls = '' } = Astro.props;
+const hero = variant === 'hero';
+const uid = `ss-${Math.random().toString(36).slice(2, 8)}`; // unique ids when several animations share a page
+const cfg = JSON.stringify({ variant, sight, radius, points, heading, center, seed, step: D.STEP, pause: D.PAUSE_S, direction: D.DIRECTION });
+---
+{hero ? (
+  <div class:list={['sight-sector relative aspect-square w-full', cls]} data-sight={cfg} aria-hidden="true">
+    <canvas class="absolute inset-0 h-full w-full"></canvas>
+  </div>
+) : (
+  <figure class:list={['sight-sector not-prose my-10 rounded-xl border border-rule bg-surface p-4 sm:p-6', cls]} data-sight={cfg}>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div class="relative mx-auto aspect-square w-full max-w-[560px]">
+        <canvas class="absolute inset-0 h-full w-full rounded-md" role="img"
+          aria-label={`Animation: an observer with a ${sight}-degree field of view and sight radius ${radius} turns in place; points inside its sight sector are highlighted.`}></canvas>
+      </div>
+      <div class="flex flex-col gap-5 text-sm">
+        <div>
+          <p class="eyebrow mb-2">Legend</p>
+          <ul class="space-y-1.5">
+            <li class="flex items-center gap-2"><span class="size-3 rounded-full border border-ink bg-[var(--c-teal)]"></span>Inside sight sector</li>
+            <li class="flex items-center gap-2"><span class="size-3 rounded-full border border-ink bg-[#d97706]"></span>In circle, outside arc</li>
+            <li class="flex items-center gap-2"><span class="size-3 rounded-full border border-ink bg-[#c9c4ba]"></span>Outside circle</li>
+            <li class="flex items-center gap-2"><span class="size-0 border-x-[6px] border-b-[11px] border-x-transparent border-b-[var(--c-coral)]"></span>Observer (points along its heading)</li>
+          </ul>
+        </div>
+        <p data-readout class="rounded-md bg-tone-soft/60 px-3 py-2 text-xs leading-relaxed tabular-nums text-ink">&nbsp;</p>
+        <div class="space-y-3">
+          <div><div class="flex justify-between"><label for={`${uid}-sight`}>Sight angle</label><output data-out="sight" for={`${uid}-sight`}>{sight}°</output></div>
+            <input id={`${uid}-sight`} type="range" min="10" max="360" step="5" value={sight} data-ctl="sight" class="w-full accent-[var(--tone)]" /></div>
+          <div><div class="flex justify-between"><label for={`${uid}-radius`}>Sight radius</label><output data-out="radius" for={`${uid}-radius`}>{radius}</output></div>
+            <input id={`${uid}-radius`} type="range" min="10" max="100" step="5" value={radius} data-ctl="radius" class="w-full accent-[var(--tone)]" /></div>
+          <div><div class="flex justify-between"><label for={`${uid}-points`}>Number of points</label><output data-out="points" for={`${uid}-points`}>{points}</output></div>
+            <input id={`${uid}-points`} type="range" min="5" max="150" step="5" value={points} data-ctl="points" class="w-full accent-[var(--tone)]" /></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-act="play" class="rounded-md bg-tone px-3 py-2 font-medium text-white dark:text-paper" aria-pressed="true">Pause</button>
+          <button type="button" data-act="dir" class="rounded-md border border-rule px-3 py-2">Turn: CCW</button>
+          <button type="button" data-act="new" class="rounded-md border border-rule px-3 py-2">New points</button>
+        </div>
+      </div>
+    </div>
+    <figcaption class="mt-4 border-t border-rule pt-3 text-sm text-muted">
+      {caption ?? 'Interactive version of the sight-angle model: a point is seen only if it lies within the sight radius AND within the heading ± half the sight angle. Angles are measured counter-clockwise from east; arcs that cross 0°/360° and sight angles above 180° are handled.'}
+    </figcaption>
+  </figure>
+)}
+
+<script>
+  import { DEFAULTS, pointInSector, randomPoints, rng, sectorPath, cosd, sind, wrap360 } from '@/lib/sight';
+
+  type Cfg = { variant: 'hero' | 'interactive'; sight: number; radius: number; points: number; heading: number; center: [number, number]; seed: number; step: number; pause: number; direction: 1 | -1 };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-sight]').forEach((root) => {
+    if (root.dataset.bound) return; root.dataset.bound = '1';
+    const cfg: Cfg = JSON.parse(root.dataset.sight!);
+    const hero = cfg.variant === 'hero';
+    const canvas = root.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    const B = DEFAULTS.BOX;
+    let rand = rng(cfg.seed);
+    let pts = randomPoints(cfg.points, B, rand);
+    let heading = cfg.heading, playing = !reduce, visible = true, last = 0, lastReadout = -Infinity;
+    const degPerSec = cfg.step / cfg.pause; // MATLAB: STEP degrees every PAUSE_S seconds
+    const [cx, cy] = cfg.center;
+
+    const css = (name: string, fallback: string) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+    let colors = { ink: '#1b1f24', muted: '#5b6470', tone: '#4338ca', seen: '#0d6d66', coral: '#b13a0a', surface: '#ffffff' };
+    const readColors = () => {
+      colors = hero
+        ? { ink: 'rgba(255,255,255,0.9)', muted: 'rgba(255,255,255,0.35)', tone: '#a5b4fc', seen: '#ffffff', coral: '#fdba74', surface: 'transparent' }
+        : { ink: css('--ink', '#1b1f24'), muted: css('--muted', '#5b6470'), tone: css('--c-indigo', '#4338ca'), seen: css('--c-teal', '#0d6d66'), coral: css('--c-coral', '#b13a0a'), surface: css('--surface', '#ffffff') };
+    };
+    readColors();
+    new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    let size = 0, dpr = 1;
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      size = canvas.clientWidth;
+      canvas.width = canvas.height = Math.round(size * dpr);
+      draw(true);
+    };
+    // model box [-100,100]² → canvas, with padding
+    const pad = () => (hero ? 0.02 : 0.05) * size;
+    const X = (x: number) => pad() + ((x - B[0]) / (B[2] - B[0])) * (size - 2 * pad());
+    const Y = (y: number) => size - pad() - ((y - B[1]) / (B[3] - B[1])) * (size - 2 * pad());
+    const S = (r: number) => (r / (B[2] - B[0])) * (size - 2 * pad());
+
+    function draw(force = false) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+      if (!hero) { ctx.fillStyle = colors.surface; ctx.fillRect(0, 0, size, size); }
+      // box
+      ctx.strokeStyle = hero ? 'rgba(255,255,255,0.18)' : colors.ink; ctx.lineWidth = hero ? 1 : 1.5;
+      ctx.strokeRect(X(B[0]), Y(B[3]), X(B[2]) - X(B[0]), Y(B[1]) - Y(B[3]));
+      // dashed sight circle
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = hero ? 'rgba(255,255,255,0.35)' : colors.muted; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(X(cx), Y(cy), S(cfg.radius), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      // sector patch
+      const wedge = sectorPath(cx, cy, cfg.radius, heading, cfg.sight, 72);
+      ctx.beginPath(); wedge.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+      ctx.fillStyle = colors.tone; ctx.globalAlpha = hero ? 0.35 : 0.25; ctx.fill(); ctx.globalAlpha = 1;
+      // heading arrow (quiver)
+      ctx.strokeStyle = colors.tone; ctx.lineWidth = hero ? 2 : 2.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(X(cx), Y(cy)); ctx.lineTo(X(cx + cfg.radius * cosd(heading)), Y(cy + cfg.radius * sind(heading))); ctx.stroke();
+      // points
+      let seen = 0;
+      for (let i = 0; i < pts.x.length; i++) {
+        const r = pointInSector(pts.x[i]!, pts.y[i]!, cx, cy, cfg.radius, heading, cfg.sight);
+        if (r.inSector) seen++;
+        const rad = (r.inSector ? 5 : r.inCircle ? 4.5 : 3.6) * (hero ? 0.9 : 1) * Math.max(0.7, size / 520);
+        ctx.beginPath(); ctx.arc(X(pts.x[i]!), Y(pts.y[i]!), rad, 0, Math.PI * 2);
+        ctx.fillStyle = r.inSector ? colors.seen : r.inCircle ? (hero ? '#fcd34d' : '#d97706') : hero ? 'rgba(255,255,255,0.3)' : '#c9c4ba';
+        ctx.fill();
+        if (!hero) { ctx.strokeStyle = colors.ink; ctx.lineWidth = 1; ctx.stroke(); }
+      }
+      // observer triangle pointing along the heading
+      const t = Math.max(7, size / 55);
+      const tip = (a: number, b: number) => [X(cx) + a * cosd(-heading) - b * sind(-heading), Y(cy) + a * sind(-heading) + b * cosd(-heading)] as const;
+      // slim arrowhead (tip ahead, notched base) with a light outline so it reads against the points
+      ctx.beginPath(); [tip(t * 2.1, 0), tip(-t * 0.9, t * 0.95), tip(-t * 0.35, 0), tip(-t * 0.9, -t * 0.95)].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath(); ctx.fillStyle = colors.coral; ctx.fill();
+      ctx.lineJoin = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = hero ? 'rgba(31,29,77,0.9)' : colors.surface; ctx.stroke();
+      // read-out (≈ 4×/s; not announced continuously to screen readers)
+      if (!hero && (force || performance.now() - lastReadout > 250)) {
+        lastReadout = performance.now();
+        const out = root.querySelector('[data-readout]');
+        const a1 = cfg.sight >= 360 ? 0 : wrap360(heading - cfg.sight / 2), a2 = cfg.sight >= 360 ? 360 : wrap360(heading + cfg.sight / 2);
+        if (out) out.textContent = `Heading = ${heading.toFixed(1)}° (${cfg.direction > 0 ? 'CCW' : 'CW'})\nArc: ${a1.toFixed(1)}° → ${a2.toFixed(1)}°\nPoints seen: ${seen}/${pts.x.length}`;
+      }
+    }
+
+    function tick(now: number) {
+      if (playing && visible && !document.hidden) {
+        const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+        heading = wrap360(heading + cfg.direction * degPerSec * dt);
+        draw();
+      }
+      last = now;
+      requestAnimationFrame(tick);
+    }
+
+    new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; }).observe(root);
+    resize();
+    requestAnimationFrame(tick);
+
+    // controls (interactive variant)
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-act="play"]');
+    const syncPlay = () => { if (playBtn) { playBtn.textContent = playing ? 'Pause' : 'Play'; playBtn.setAttribute('aria-pressed', String(playing)); } };
+    syncPlay();
+    playBtn?.addEventListener('click', () => { playing = !playing; syncPlay(); });
+    root.querySelector('[data-act="dir"]')?.addEventListener('click', (e) => {
+      cfg.direction = cfg.direction > 0 ? -1 : 1; (e.currentTarget as HTMLElement).textContent = `Turn: ${cfg.direction > 0 ? 'CCW' : 'CW'}`; draw(true);
+    });
+    root.querySelector('[data-act="new"]')?.addEventListener('click', () => { pts = randomPoints(cfg.points, B, rand); draw(true); });
+    root.querySelectorAll<HTMLInputElement>('[data-ctl]').forEach((input) => input.addEventListener('input', () => {
+      const k = input.dataset.ctl as 'sight' | 'radius' | 'points'; const v = Number(input.value);
+      cfg[k] = v;
+      if (k === 'points') { rand = rng(cfg.seed); pts = randomPoints(v, B, rand); }
+      const o = root.querySelector(`[data-out="${k}"]`); if (o) o.textContent = k === 'sight' ? `${v}°` : String(v);
+      draw(true);
+    }));
+  });
+</script>
+
+<style>
+  [data-readout] { white-space: pre-line; }
+</style>

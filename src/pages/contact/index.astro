@@ -1,0 +1,35 @@
+---
+import { getEntry, render } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getProfile, profileLinkLabels } from '@/lib/site';
+
+const { data: p } = await getProfile();
+const page = await getEntry('pages', 'contact');
+const Body = page ? (await render(page)).Content : null;
+const current = p.positions.filter((x) => x.current);
+const links = Object.entries(p.links).filter(([, v]) => v) as [string, string][];
+---
+<PageLayout tone="teal" title="Contact" eyebrow="Contact" intro={page?.data.intro}>
+  <div class="grid gap-6 md:grid-cols-3">
+    <section class="rounded-md border border-rule bg-surface p-6" aria-labelledby="c-email">
+      <h2 id="c-email" class="eyebrow">Email</h2>
+      <p class="mt-4"><a href={`mailto:${p.email}`} class="link-underline font-serif text-xl">{p.email}</a></p>
+      <p class="mt-1 text-sm text-muted">Office (preferred)</p>
+      {p.altEmail && (<><p class="mt-4"><a href={`mailto:${p.altEmail}`} class="link-underline">{p.altEmail}</a></p><p class="mt-1 text-sm text-muted">Personal</p></>)}
+    </section>
+    <section class="rounded-md border border-rule bg-surface p-6" aria-labelledby="c-aff">
+      <h2 id="c-aff" class="eyebrow">Affiliation</h2>
+      {current.map((x) => (
+        <address class="mt-4 not-italic">
+          <p class="font-medium text-ink">{x.title}</p>
+          <p class="text-sm text-muted">{x.department}<br />{x.institution}{x.location && <><br />{x.location}</>}</p>
+        </address>
+      ))}
+    </section>
+    <section class="rounded-md border border-rule bg-surface p-6" aria-labelledby="c-prof">
+      <h2 id="c-prof" class="eyebrow">Academic profiles</h2>
+      <ul class="mt-4 space-y-2">{links.map(([k, href]) => <li><a href={href} target="_blank" rel="me noopener" class="link-underline">{profileLinkLabels[k] ?? k} ↗</a></li>)}</ul>
+    </section>
+  </div>
+  {Body && <div class="prose-academic mt-14 max-w-(--container-prose)"><Body /></div>}
+</PageLayout>

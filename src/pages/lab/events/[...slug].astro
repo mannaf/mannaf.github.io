@@ -1,0 +1,59 @@
+---
+/** /lab/events/ — upcoming (soonest first) and past (newest first). Built only when at least one event exists. */
+import LabLayout from '@/layouts/LabLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import EventCard from '@/components/lab/EventCard.astro';
+import { allEvents, TYPE_LABEL } from '@/lib/events';
+
+export async function getStaticPaths() {
+  return (await allEvents()).list.length > 0 ? [{ params: { slug: undefined } }] : [];
+}
+const { list, upcoming, past } = await allEvents();
+const types = [...new Set(list.map((e) => e.data.type))];
+const years = [...new Set(past.map((e) => e.data.date.getUTCFullYear()))];
+---
+<LabLayout title="Events" eyebrow="Mannaf Lab" intro="Seminars, workshops, conferences, guest lectures and other activities of Mannaf Lab.">
+  {types.length > 1 && (
+    <div class="mb-10 flex flex-wrap items-center gap-2" role="group" aria-label="Filter events by type" data-event-filter>
+      <span class="eyebrow mr-2">Show</span>
+      <button type="button" data-type="" aria-pressed="true" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">All events</button>
+      {types.map((t) => <button type="button" data-type={t} aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">{TYPE_LABEL[t]}</button>)}
+    </div>
+  )}
+
+  <section aria-labelledby="up-h" data-section="upcoming">
+    <SectionHeader number="01" label="Upcoming" title="Upcoming events" id="up-h" />
+    <ol class="space-y-4" data-list="upcoming">{upcoming.map((e) => <EventCard event={e} upcoming />)}</ol>
+    <p data-empty class="text-muted" hidden={upcoming.length > 0}>No upcoming events are scheduled at the moment. Past events are listed below.</p>
+  </section>
+
+  <section class="mt-20" aria-labelledby="past-h" data-section="past" hidden={past.length === 0}>
+    <SectionHeader number="02" label="Archive" title="Past events" id="past-h" />
+    <ol class="space-y-4" data-list="past">{past.map((e) => <EventCard event={e} upcoming={false} />)}</ol>
+    {years.length > 1 && <p class="mt-6 text-sm text-muted">Years: {years.join(' · ')}</p>}
+  </section>
+</LabLayout>
+
+<script>
+  // The site is built ahead of time: move events that have finished since the last build into "Past".
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+  const up = document.querySelector('[data-list="upcoming"]');
+  const past = document.querySelector('[data-list="past"]');
+  if (up && past) {
+    [...up.querySelectorAll<HTMLElement>('[data-event]')].reverse().forEach((li) => {
+      if ((li.dataset.end ?? '') < today) {
+        li.querySelector('[data-registration]')?.remove();
+        past.prepend(li);
+      }
+    });
+    (document.querySelector('[data-section="past"]') as HTMLElement).hidden = !past.children.length;
+    (document.querySelector('[data-section="upcoming"] [data-empty]') as HTMLElement).hidden = up.children.length > 0;
+  }
+  // Category filter
+  const bar = document.querySelector<HTMLElement>('[data-event-filter]');
+  bar?.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => {
+    bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const t = b.dataset.type ?? '';
+    document.querySelectorAll<HTMLElement>('[data-event]').forEach((li) => (li.hidden = !!t && li.dataset.type !== t));
+  }));
+</script>

@@ -1,0 +1,51 @@
+---
+/** One lab member. Shows only fields that exist; photo only with consent; never roll numbers. */
+import type { Person, Membership } from '@/lib/people';
+import Avatar from './Avatar.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { PEOPLE_CATEGORIES } from '@/data/lab';
+interface Props { person: Person; memberships?: Membership[]; role?: string; compact?: boolean; showCategory?: boolean }
+const { person, memberships = [], role, compact = false, showCategory = false } = Astro.props;
+const d = person.data;
+const photo = d.consent.photo ? d.photo : undefined;
+const titleLabel = { postdoc: 'Research topic', phd: 'Thesis', msc: 'Thesis', undergraduate: 'Project' }[d.category];
+const period = d.period ? `${d.period.start} – ${d.period.end ?? (d.status === 'current' ? 'present' : '')}` : undefined;
+const line2 = [d.position, d.programme].filter(Boolean).join(' · ');
+const line3 = [d.institution, d.session && `Session ${d.session}`].filter(Boolean).join(' · ');
+const sup = [d.supervisor && `Supervisor: ${d.supervisor}`, d.coSupervisor && `Co-supervisor: ${d.coSupervisor}`].filter(Boolean).join(' · ');
+const alumniNow = d.alumni && [d.alumni.currentPosition, d.alumni.currentInstitution].filter(Boolean).join(', ');
+---
+<article class="flex h-full flex-col rounded-lg border border-rule bg-surface p-5 transition hover:border-tone/50" data-person data-category={d.category}>
+  <div class="flex items-start gap-4">
+    <Avatar name={d.name} photo={photo} size={compact ? 'sm' : 'md'} />
+    <div class="min-w-0">
+      <h3 class="font-serif text-lg font-medium leading-snug text-ink">
+        {d.link ? <a href={d.link} target="_blank" rel="noopener" class="link-quiet">{d.name}<span class="sr-only"> (profile, opens in a new tab)</span></a> : d.name}
+      </h3>
+      {role && <p class="text-sm font-medium text-tone">{role}</p>}
+      {!role && showCategory && <p class="text-xs font-medium uppercase tracking-[0.06em] text-tone">{PEOPLE_CATEGORIES[d.category].label.replace(/s$/, '')}</p>}
+      {line2 && <p class="mt-0.5 text-sm text-ink">{line2}</p>}
+      {line3 && <p class="text-sm text-muted">{line3}</p>}
+      {period && <p class="text-sm text-muted">{d.status === 'alumni' ? 'In the lab ' : 'Since '}{d.status === 'alumni' ? period : d.period!.start}</p>}
+    </div>
+  </div>
+  {!compact && (
+    <div class="mt-4 space-y-2 text-sm">
+      {d.title && <p><span class="text-muted">{titleLabel}: </span><span class="font-serif text-[1.02rem] text-ink">{d.title}</span></p>}
+      {sup && <p class="text-muted">{sup}</p>}
+      {d.rollNumber && d.consent.rollNumber && <p class="text-muted">Roll number: {d.rollNumber}</p>}
+      {d.previousAffiliation && <p class="text-muted">Previously: {d.previousAffiliation}</p>}
+      {d.currentStatus && d.status === 'current' && <p class="text-muted">Status: {d.currentStatus}</p>}
+      {d.status === 'alumni' && (d.alumni?.completed || alumniNow) && (
+        <p class="rounded-md bg-tone-soft/60 px-3 py-2 text-ink">
+          {d.alumni?.completed && <>Completed {d.alumni.completed}</>}{d.alumni?.completed && alumniNow && ' · '}
+          {alumniNow && (d.alumni?.currentLink ? <>Now: <a href={d.alumni.currentLink} target="_blank" rel="noopener" class="link-underline">{alumniNow}</a></> : <>Now: {alumniNow}</>)}
+        </p>
+      )}
+      {d.interests.length > 0 && <ul class="flex flex-wrap gap-1.5 pt-1">{d.interests.map((i) => <li><Tag auto={i}>{i}</Tag></li>)}</ul>}
+    </div>
+  )}
+  {memberships.length > 0 && (
+    <p class="mt-auto pt-4 text-xs text-muted">Member of: {memberships.map((m, i) => <>{i > 0 && ', '}<a href={m.href} class="link-underline text-tone">{m.name.replace(/\[\[PLACEHOLDER:?\s*([^\]]*)\]\]/g, '$1')}</a>{m.role && ` (${m.role})`}</>)}</p>
+  )}
+</article>
