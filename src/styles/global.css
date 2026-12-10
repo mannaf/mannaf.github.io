@@ -11,18 +11,20 @@
   --ink: #1b1f24;
   --muted: #5b6470;
   --rule: #e4e0d8;
-  --accent: #0d6d66;
-  --accent-soft: #dcf2ef;
+  --accent: #0a6a65;
+  --accent-soft: #dcf7f3;
   --highlight: #9a5418;
-  --footer: #172036;
-  /* Colour palette: one tone per section (strong = text/lines, soft = backgrounds) */
-  --c-teal: #0d6d66;   --c-teal-soft: #dcf2ef;
-  --c-indigo: #4338ca; --c-indigo-soft: #e5e6fb;
-  --c-coral: #b13a0a;  --c-coral-soft: #fde6d8;
-  --c-amber: #8a5a05;  --c-amber-soft: #fbf0cf;
-  --c-green: #137138;  --c-green-soft: #dcf3e3;
-  --c-rose: #be185d;   --c-rose-soft: #fbe3ee;
-  --c-sky: #0369a1;    --c-sky-soft: #dcf0fa;
+  --footer: #1c2141; /* deep navy, shared with the Mannaf Lab header band */
+  /* Colour palette: one tone per section (strong = text/lines, soft = backgrounds).
+     Harmonised set: every strong tone has the same lightness (OKLCH L 0.475) so no colour shouts louder than another. */
+  --c-teal: #0a6a65;   --c-teal-soft: #dcf7f3;
+  --c-indigo: #454ead; --c-indigo-soft: #eaefff;
+  --c-coral: #993919;  --c-coral-soft: #ffeae3;
+  --c-amber: #7e5104;  --c-amber-soft: #ffedd7;
+  --c-green: #1d6d3c;  --c-green-soft: #e3f6e7;
+  --c-rose: #96325c;   --c-rose-soft: #ffe9f0;
+  --c-sky: #016390;    --c-sky-soft: #e0f3ff;
+  --deep: #1c2141;
   --footer-ink: #e9efee;
   color-scheme: light;
 }
@@ -32,17 +34,18 @@
   --ink: #e8e6e1;
   --muted: #9aa3ad;
   --rule: #2a2e34;
-  --accent: #5eead4;
-  --accent-soft: #12302d;
+  --accent: #88d9d1;
+  --accent-soft: #07312e;
   --highlight: #e0a060;
   --footer: #0c0e10;
-  --c-teal: #5eead4;   --c-teal-soft: #12302d;
-  --c-indigo: #a5b4fc; --c-indigo-soft: #1f2145;
-  --c-coral: #fdba74;  --c-coral-soft: #3a2116;
-  --c-amber: #fcd34d;  --c-amber-soft: #352b10;
-  --c-green: #86efac;  --c-green-soft: #13301e;
-  --c-rose: #f9a8d4;   --c-rose-soft: #3a1628;
-  --c-sky: #7dd3fc;    --c-sky-soft: #10293a;
+  --c-teal: #88d9d1;   --c-teal-soft: #07312e;
+  --c-indigo: #b4c1ff; --c-indigo-soft: #242840;
+  --c-coral: #ffae93;  --c-coral-soft: #3d2219;
+  --c-amber: #f0bd7d;  --c-amber-soft: #38260f;
+  --c-green: #8fdca4;  --c-green-soft: #18301f;
+  --c-rose: #ffa9cb;   --c-rose-soft: #3c202b;
+  --c-sky: #83d1ff;    --c-sky-soft: #122d3e;
+  --deep: #151a33;
   --footer-ink: #d9dcd8;
   color-scheme: dark;
 }
@@ -161,7 +164,7 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   overflow-wrap: anywhere;
-  background: color-mix(in oklab, var(--highlight) 12%, transparent);
+  background: color-mix(in oklab, var(--highlight) 12%, var(--surface)); /* opaque: stays readable on tinted cards */
   outline: 1px dashed var(--highlight);
 }
 
@@ -177,11 +180,10 @@
 /* ---------- Mannaf Lab header band ---------- */
 .lab-band {
   background:
-    radial-gradient(ellipse at 85% 0%, rgb(253 186 116 / 0.18), transparent 45%),
-    radial-gradient(ellipse at 0% 100%, rgb(94 234 212 / 0.14), transparent 50%),
-    #1f1d4d;
+    radial-gradient(ellipse at 85% 0%, rgb(255 174 147 / 0.16), transparent 45%),
+    radial-gradient(ellipse at 0% 100%, rgb(136 217 209 / 0.12), transparent 50%),
+    var(--deep);
 }
-[data-theme="dark"] .lab-band { background: radial-gradient(ellipse at 85% 0%, rgb(253 186 116 / 0.12), transparent 45%), #17183a; }
 
 /* ---------- Pagefind search UI (modal and /search/ page) ---------- */
 .pagefind-academic {

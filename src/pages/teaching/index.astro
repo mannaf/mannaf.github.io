@@ -19,7 +19,7 @@ const Philosophy = philosophy ? (await render(philosophy)).Content : null;
 const noteCount = (id: string) => notes.filter((n) => n.data.course.id === id).length;
 let n = 0; const num = () => String(++n).padStart(2, '0');
 ---
-<PageLayout tone="amber" title="Teaching" eyebrow="Teaching" intro="Courses in differential equations, linear algebra, probability, statistics and engineering mathematics, with lecture notes and learning resources.">
+<PageLayout tone="amber" title="Teaching" eyebrow="Teaching" intro="Courses in differential equations, linear algebra, probability and statistics, with lecture notes and learning resources.">
   {Philosophy && (
     <section aria-labelledby="phil-h">
       <SectionHeader number={num()} label="Approach" title={philosophy!.data.title} id="phil-h" />

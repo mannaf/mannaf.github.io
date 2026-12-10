@@ -15,7 +15,7 @@ const anyOpen = ops.some((o) => o.data.status === 'open');
 const subjects = [...new Set(ops.filter((o) => o.data.status === 'open').map((o) => o.data.subject).filter(Boolean))] as string[];
 let n = 0; const num = () => String(++n).padStart(2, '0');
 ---
-<LabLayout title="Join Us" eyebrow="Mannaf Lab" intro={JOIN.welcome}>
+<LabLayout title="Join Us" intro={JOIN.welcome}>
   {msc.length > 0 && (
     <section aria-labelledby="msc-h" class="mb-16">
       <SectionHeader number={num()} label="MSc" title="For MSc students" id="msc-h" />

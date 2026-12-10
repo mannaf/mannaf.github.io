@@ -1,5 +1,6 @@
 ---
 /** Detail pages (project, team, note…): breadcrumbs, title, meta aside, prose body with KaTeX. */
+import Text from '@/components/ui/Text.astro';
 import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
@@ -25,7 +26,7 @@ const hasAside = Astro.slots.has('aside');
     <Breadcrumbs items={crumbs} />
     <header class="mt-8 max-w-3xl">
       {eyebrow && <p class="eyebrow mb-4 flex items-center gap-2 !text-tone"><span class="inline-block h-2.5 w-2.5 rounded-full bg-tone" aria-hidden="true"></span>{eyebrow}</p>}
-      <h1 class="text-3xl sm:text-[2.5rem]">{title}</h1>
+      <h1 class="text-3xl sm:text-[2.5rem]"><Text value={title} /></h1>
       <slot name="lead" />
     </header>
   </div></div>

@@ -11,7 +11,7 @@ import { LAB, PEOPLE_CATEGORIES } from '@/data/lab';
 import { listedPeople, CATEGORY_ORDER } from '@/lib/people';
 import { collaboratorInfo } from '@/lib/collab';
 import { byOrder, isPublished } from '@/lib/format';
-import { getProfile } from '@/lib/site';
+import { stripPlaceholders } from '@/lib/text';
 import EventCard from '@/components/lab/EventCard.astro';
 import SightSector from '@/components/lab/SightSector.astro';
 import { allEvents } from '@/lib/events';
@@ -20,7 +20,6 @@ import { galleryInfo, latestPhotos } from '@/lib/gallery';
 const gallery = await galleryInfo();
 const strip = latestPhotos(gallery.albums);
 const { upcoming: nextEvents, list: eventList } = await allEvents();
-const { data: pi } = await getProfile();
 
 const page = await getEntry('pages', 'lab-overview');
 const Intro = page ? (await render(page)).Content : null;
@@ -45,7 +44,6 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
     <aside class="space-y-3 self-start rounded-lg border border-rule bg-surface p-5 text-sm">
       <p class="eyebrow !text-tone">At a glance</p>
       <dl class="divide-y divide-rule">
-        <div class="py-2"><dt class="text-muted">Principal investigator</dt><dd class="font-medium">{pi.name}</dd></div>
         {current.length > 0 && <div class="flex justify-between py-2"><dt class="text-muted">Current members</dt><dd class="font-medium">{current.length}</dd></div>}
         {alumniCount > 0 && <div class="flex justify-between py-2"><dt class="text-muted">Alumni</dt><dd class="font-medium">{alumniCount}</dd></div>}
         {teams.length > 0 && <div class="flex justify-between py-2"><dt class="text-muted">Research teams</dt><dd class="font-medium">{teams.length}</dd></div>}
@@ -80,7 +78,7 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
         <p class="eyebrow mb-4">Current members</p>
         <ul class="flex flex-wrap gap-3">
           {current.slice(0, 18).map((p) => (
-            <li title={p.data.name}><a href="/lab/people/" class="block rounded-full no-underline" aria-label={`${p.data.name}, ${PEOPLE_CATEGORIES[p.data.category].label}`}><Avatar name={p.data.name} photo={p.data.consent.photo ? p.data.photo : undefined} size="sm" /></a></li>
+            <li title={stripPlaceholders(p.data.name)}><a href="/lab/people/" class="block rounded-full no-underline"><Avatar name={p.data.name} photo={p.data.consent.photo ? p.data.photo : undefined} size="sm" /><span class="sr-only">{stripPlaceholders(p.data.name)}, {PEOPLE_CATEGORIES[p.data.category].label.replace(/s$/, '')}</span></a></li>
           ))}
         </ul>
         <p class="mt-3 text-sm text-muted">{CATEGORY_ORDER.filter((c) => PEOPLE_CATEGORIES[c].show).map((c) => ({ c, n: current.filter((p) => p.data.category === c).length })).filter((x) => x.n > 0).map((x) => `${x.n} ${x.n === 1 ? PEOPLE_CATEGORIES[x.c].label.replace(/s$/, '') : PEOPLE_CATEGORIES[x.c].label}`).join(' · ')}</p>

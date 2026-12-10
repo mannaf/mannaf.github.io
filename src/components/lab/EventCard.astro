@@ -2,9 +2,13 @@
 /** Event row with a calendar date block. data-end lets the page move finished events to "Past" in the browser. */
 import { type LabEvent, TYPE_LABEL, TYPE_TONE, dateRange, timeRange, lastDay } from '@/lib/events';
 import Text from '@/components/ui/Text.astro';
+import { getCollection } from 'astro:content';
+import { isPublished } from '@/lib/format';
 interface Props { event: LabEvent; upcoming: boolean }
 const { event, upcoming } = Astro.props;
 const d = event.data;
+// photos in the event file + albums that point to this event
+const photos = d.gallery.length + (await getCollection('gallery', isPublished)).filter((a) => a.data.event?.id === event.id).reduce((n, a) => n + a.data.photos.length, 0);
 const tone = TYPE_TONE[d.type];
 const month = d.date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
 ---
@@ -18,10 +22,10 @@ const month = d.date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UT
     <div class="min-w-0">
       <p class="eyebrow !text-tone">{TYPE_LABEL[d.type]}</p>
       <h3 class="mt-1 font-serif text-xl font-medium leading-snug"><a href={`/lab/events/${event.id}/`} class="link-quiet after:absolute after:inset-0"><Text value={d.title} /></a></h3>
-      <p class="mt-1 text-sm text-muted">{dateRange(event)}{timeRange(event) && ` · ${timeRange(event)}`}{d.venue && ` · ${d.venue}`}</p>
+      <p class="mt-1 text-sm text-muted">{dateRange(event)}{timeRange(event) && ` · ${timeRange(event)}`}{d.venue && <> · <Text value={d.venue} /></>}</p>
       <p class="mt-2 text-[0.95rem] text-ink"><Text value={d.summary} /></p>
-      {d.speakers.length > 0 && <p class="mt-2 text-sm text-muted">Speakers: {d.speakers.join(', ')}</p>}
-      {!upcoming && d.gallery.length > 0 && <p class="mt-2 text-xs font-medium text-tone">{d.gallery.length} photo{d.gallery.length > 1 ? 's' : ''}</p>}
+      {d.speakers.length > 0 && <p class="mt-2 text-sm text-muted">Speakers: <Text value={d.speakers.join(', ')} /></p>}
+      {!upcoming && photos > 0 && <p class="mt-2 text-xs font-medium text-tone">{photos} photo{photos > 1 ? 's' : ''}</p>}
     </div>
     {d.poster && <img src={d.poster} alt="" loading="lazy" class="hidden h-24 w-20 rounded object-cover sm:block" />}
     {upcoming && d.registration && <a href={d.registration} target="_blank" rel="noopener" data-registration class="relative z-10 inline-flex w-fit rounded-full bg-tone px-3 py-1 text-xs font-medium text-white no-underline sm:col-start-2 dark:text-paper">Register ↗</a>}

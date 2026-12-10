@@ -19,7 +19,7 @@ const desc = (() => {
   if (d.length > 160) d = d.slice(0, 157).replace(/\s+\S*$/, '') + '…';
   return d;
 })();
-const fullTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — Mathematics, Nonlinear Dynamics & Complex Systems`;
+const fullTitle = title ? `${title.replace(/\[\[PLACEHOLDER:?\s*([^\]]*)\]\]/g, '$1')} — ${SITE.title}` : `${SITE.title} — Mathematics, Nonlinear Dynamics & Complex Systems`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 ---

@@ -71,6 +71,23 @@ Their card then appears on the team/group page, and "Member of: …" appears on 
 - **Funding:** files in `src/content/funding/` are shown **only when `verified: true`**. Fill in the official NUB programme name in `nub-research.md`; NST Fellowship is ready in `nst-fellowship.md` (set `verified: true` to show it). Link a funding source to an opportunity with `funding: [nst-fellowship]`.
 - Welcome text, application checklist and notes: `JOIN` in `src/data/lab.ts`. Application email: `LAB.contactEmail`. Each opportunity's email subject: its `subject:` field.
 
+### Dummy entries (to replace or delete)
+These sample files still hold `[[PLACEHOLDER …]]` text (shown highlighted on the site). Replace the text with real details — or delete the file:
+- Past event with photos: `src/content/events/2026-11-15-placeholder-research-meeting.md` (placeholder pictures in `public/images/events/placeholder-research-meeting/`).
+- Gallery album: `src/content/gallery/2026-10-05-placeholder-lab-day.md` (pictures in `public/images/gallery/2026/`). While there are fewer than 12 real photos, `GALLERY.forcePage` is `true` so the Gallery page stays visible.
+- Former member: `src/content/people/placeholder-alumnus.md` (with a placeholder picture, `public/images/people/placeholder-alumnus.webp`).
+- Research team: `src/content/teams/research-team-1.md`.
+- Resource: `src/content/resources/placeholder-lecture-slides.md` + `public/files/resources/placeholder-resource.pdf`.
+- Lecture note: `src/content/teaching/notes/linear-algebra/01-placeholder-lecture.mdx`.
+
+`npm run check:placeholders` lists every placeholder still on the site.
+
+### Hidden for now
+- **International Maritime Academy:** the Visiting Lecturer position is commented out in `src/content/profile/profile.md` (remove the `# ` to show it), and the two courses there (`engineering-mathematics.md`, `applied-mathematics.md`) have `draft: true`.
+
+### Students and privacy
+Lab members are listed by **name only**. Phone numbers and e-mail addresses are never stored in the website files. Student IDs are kept in `private/roll-numbers.yaml`, which Git ignores, so they are never uploaded or published. If a student asks to be removed, set `consent.profile: false` in their file (or delete it).
+
 ### Gallery and Lab life — photos
 Photos come from two places, and both feed the **Gallery** (`/lab/gallery/`) and the **Lab life** strip on `/lab/`:
 1. **Photos of an event:** add them to the event file under `gallery:` (files in `public/images/events/<event>/`).

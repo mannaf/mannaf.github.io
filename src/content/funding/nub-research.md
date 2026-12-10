@@ -1,7 +1,7 @@
 ---
-name: "[[PLACEHOLDER: Official name of the NUB research funding programme]]"
-# url: https://…
-description: "[[PLACEHOLDER: One sentence on who can apply and what it covers]]"
-verified: false   # set to true once the name, link and description are confirmed
+name: "Northern University of Bangladesh (NUB)"
+url: https://nub.ac.bd/
+description: "Support for student research and thesis work, according to the rules and regulations of Northern University of Bangladesh."
+verified: true
 order: 1
 ---

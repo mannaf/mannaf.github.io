@@ -9,7 +9,7 @@ export async function getStaticPaths() {
 }
 const list = await collaboratorInfo();
 ---
-<LabLayout title="Collaborators" eyebrow="Mannaf Lab" intro="Researchers with active research connections and collaborations with Mannaf Lab. Co-authors of published papers are listed separately on the Research page.">
-  <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((x) => <CollaboratorCard c={x.c} hasProfile={x.hasProfile} jointPapers={x.jointPapers} />)}</div>
+<LabLayout title="Collaborators" intro="Researchers with active research connections and collaborations with the lab. Co-authors of published papers are listed separately on the Research page.">
+  <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((x) => <CollaboratorCard c={x.c} hasProfile={x.hasProfile} jointPapers={x.jointPapers} level={2} />)}</div>
   <p class="mt-10 text-sm"><a href="/research/#coauthors-h" class="link-underline">See all co-authors →</a></p>
 </LabLayout>

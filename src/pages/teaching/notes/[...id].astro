@@ -6,6 +6,8 @@ import DetailLayout from '@/layouts/DetailLayout.astro';
 import MediaBlock from '@/components/media/MediaBlock.astro';
 import { mdxComponents } from '@/components/media';
 import { isPublished, formatDate } from '@/lib/format';
+import Text from '@/components/ui/Text.astro';
+import { stripPlaceholders } from '@/lib/text';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes', isPublished);
@@ -20,14 +22,14 @@ const siblings = (await getCollection('notes', (n) => isPublished(n) && n.data.c
 const i = siblings.findIndex((s) => s.id === entry.id);
 const prev = siblings[i - 1], next = siblings[i + 1];
 ---
-<DetailLayout updated={lastUpdated(entry.filePath)} tone="amber" title={d.title} description={d.summary} eyebrow={course?.data.title}
+<DetailLayout updated={lastUpdated(entry.filePath)} tone="amber" title={d.title} description={d.summary && stripPlaceholders(d.summary)} eyebrow={course?.data.title}
   crumbs={[{ label: 'Teaching', href: '/teaching/' }, { label: course?.data.title ?? 'Course', href: `/teaching/${d.course.id}/` }, { label: d.lecture ? `Lecture ${d.lecture}` : d.title }]}>
-  {d.summary && <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted">{d.summary}</p>}
+  {d.summary && <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>}
   <Content components={mdxComponents} />
   <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
   <nav class="not-prose mt-14 flex justify-between gap-4 border-t border-rule pt-6 text-sm" aria-label="Lecture navigation">
-    {prev ? <a href={`/teaching/notes/${prev.id}/`} class="link-underline">← {prev.data.title}</a> : <span></span>}
-    {next && <a href={`/teaching/notes/${next.id}/`} class="link-underline text-right">{next.data.title} →</a>}
+    {prev ? <a href={`/teaching/notes/${prev.id}/`} class="link-underline">← {stripPlaceholders(prev.data.title)}</a> : <span></span>}
+    {next && <a href={`/teaching/notes/${next.id}/`} class="link-underline text-right">{stripPlaceholders(next.data.title)} →</a>}
   </nav>
   <Fragment slot="aside">
     <dl class="space-y-4">

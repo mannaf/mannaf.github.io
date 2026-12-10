@@ -4,7 +4,10 @@
  */
 export const LAB = {
   name: 'Mannaf Lab',
-  fullName: 'Mannaf Laboratory for Nonlinear Dynamics and Applied Mathematics',
+  /** Full name, used in search results (page description). */
+  fullName: 'Collective Behavior & Complex Systems',
+  /** Subtitle under "Mannaf Lab" in the lab header and on the lab's share image. */
+  descriptor: 'Collective Behavior & Complex Systems',
   /** One honest line describing the lab's status. Change if the lab gains formal university recognition. */
   statusLine: 'A research group led by Md. Abde Mannaf, Department of Computer Science and Engineering, Northern University of Bangladesh.',
   /** Email used for lab enquiries and applications. */
@@ -32,7 +35,7 @@ export const LAB = {
 /** Join Us page settings. */
 export const JOIN = {
   welcome:
-    'Mannaf Lab welcomes motivated students and researchers who are interested in collective behavior, nonlinear dynamics and mathematical modeling, and who enjoy combining mathematical analysis with computation.',
+    'We welcome motivated students and researchers who are interested in collective behavior, nonlinear dynamics and mathematical modeling, and who enjoy combining mathematical analysis with computation.',
   checklist: [
     'A short introductory email',
     'Your research interests and why they fit the lab',
@@ -66,7 +69,7 @@ export const PEOPLE_FILTER_THRESHOLD = 12;
  * - The lab overview shows the newest `overviewStrip` photos as soon as there is at least one.
  */
 export const GALLERY = {
-  forcePage: false,
+  forcePage: true, // on while there are fewer than 12 photos, so the dummy album is visible; set false to wait for 12
   minPhotos: 12,
   overviewStrip: 6,
 };

@@ -8,6 +8,8 @@ import Gallery from '@/components/media/Gallery.astro';
 import { galleryInfo } from '@/lib/gallery';
 import { formatDate } from '@/lib/format';
 import { LAB } from '@/data/lab';
+import Text from '@/components/ui/Text.astro';
+import { stripPlaceholders } from '@/lib/text';
 
 export async function getStaticPaths() {
   return (await galleryInfo()).pageActive ? [{ params: { slug: undefined } }] : [];
@@ -17,7 +19,7 @@ const years = [...new Set(albums.map((a) => a.year))];
 const categories = [...new Map(albums.map((a) => [a.category, a.categoryLabel])).entries()];
 const chip = 'rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper';
 ---
-<LabLayout title="Gallery" eyebrow="Mannaf Lab" intro="Photos from Mannaf Lab events, visits and everyday research life.">
+<LabLayout title="Gallery" intro="Photos from lab events, visits and everyday research life.">
   <div class="mb-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-b border-rule pb-6">
     <p class="text-sm text-muted"><span class="font-medium text-ink">{count}</span> {count === 1 ? 'photo' : 'photos'} · {albums.length} {albums.length === 1 ? 'album' : 'albums'}{years.length > 1 && <> · {years.map((y, i) => <>{i > 0 && ' · '}<a href={`#y${y}`} class="link-underline inline-block py-1 text-tone">{y}</a></>)}</>}</p>
     {categories.length > 1 && (
@@ -35,11 +37,11 @@ const chip = 'rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:b
         {albums.filter((a) => a.year === y).map((a) => (
           <article id={a.key} data-album data-category={a.category} aria-labelledby={`${a.key}-h`}>
             <header class="mb-5 grid gap-x-8 gap-y-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline">
-              <h3 id={`${a.key}-h`} class="font-serif text-2xl leading-snug">{a.href ? <a href={a.href} class="link-quiet">{a.title}</a> : a.title}</h3>
+              <h3 id={`${a.key}-h`} class="font-serif text-2xl leading-snug">{a.href ? <a href={a.href} class="link-quiet"><Text value={a.title} /></a> : <Text value={a.title} />}</h3>
               <p class="text-sm text-muted md:text-right"><time datetime={a.date.toISOString().slice(0, 10)}>{formatDate(a.date)}</time> · {a.eventType ?? a.categoryLabel} · {a.photos.length} {a.photos.length === 1 ? 'photo' : 'photos'}</p>
-              {a.summary && <p class="max-w-3xl text-[0.95rem] text-muted md:col-span-2">{a.summary}</p>}
+              {a.summary && <p class="max-w-3xl text-[0.95rem] text-muted md:col-span-2"><Text value={a.summary} /></p>}
             </header>
-            <Gallery images={a.photos} label={`Photos: ${a.title}`} captions={false} max={6} class="" />
+            <Gallery images={a.photos} label={`Photos: ${stripPlaceholders(a.title)}`} captions={false} max={6} class="" />
             {a.href && <p class="mt-3 text-sm"><a href={a.href} class="link-underline inline-block py-1 font-medium text-tone">About this event <span aria-hidden="true">→</span></a></p>}
           </article>
         ))}

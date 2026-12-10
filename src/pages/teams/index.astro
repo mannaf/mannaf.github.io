@@ -10,7 +10,7 @@ const teams = (await getCollection('teams', isPublished)).sort(byOrder);
 const active = teams.filter((t) => t.data.status === 'active');
 const past = teams.filter((t) => t.data.status === 'past');
 ---
-<LabLayout title="Research Teams" eyebrow="Mannaf Lab" intro="Collaborative research teams that bring students and researchers together around shared mathematical questions.">
+<LabLayout title="Research Teams" intro="Collaborative research teams that bring students and researchers together around shared mathematical questions.">
   {teams.length === 0 ? <EmptyState what="research teams" /> : (
     <>
       {active.length > 0 && (

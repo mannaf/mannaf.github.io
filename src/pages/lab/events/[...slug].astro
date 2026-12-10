@@ -9,10 +9,10 @@ export async function getStaticPaths() {
   return (await allEvents()).list.length > 0 ? [{ params: { slug: undefined } }] : [];
 }
 const { list, upcoming, past } = await allEvents();
-const types = [...new Set(list.map((e) => e.data.type))];
+const types = (Object.keys(TYPE_LABEL) as (keyof typeof TYPE_LABEL)[]).filter((t) => list.some((e) => e.data.type === t)); // fixed order
 const years = [...new Set(past.map((e) => e.data.date.getUTCFullYear()))];
 ---
-<LabLayout title="Events" eyebrow="Mannaf Lab" intro="Seminars, workshops, conferences, guest lectures and other activities of Mannaf Lab.">
+<LabLayout title="Events" intro="Seminars, workshops, conferences, guest lectures and other lab activities.">
   {types.length > 1 && (
     <div class="mb-10 flex flex-wrap items-center gap-2" role="group" aria-label="Filter events by type" data-event-filter>
       <span class="eyebrow mr-2">Show</span>
@@ -40,7 +40,8 @@ const years = [...new Set(past.map((e) => e.data.date.getUTCFullYear()))];
   const up = document.querySelector('[data-list="upcoming"]');
   const past = document.querySelector('[data-list="past"]');
   if (up && past) {
-    [...up.querySelectorAll<HTMLElement>('[data-event]')].reverse().forEach((li) => {
+    // Upcoming is soonest-first, so prepending finished events in that order leaves the newest at the top of "Past".
+    [...up.querySelectorAll<HTMLElement>('[data-event]')].forEach((li) => {
       if ((li.dataset.end ?? '') < today) {
         li.querySelector('[data-registration]')?.remove();
         past.prepend(li);

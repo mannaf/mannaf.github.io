@@ -80,11 +80,11 @@ const cfg = JSON.stringify({ variant, sight, radius, points, heading, center, se
     const [cx, cy] = cfg.center;
 
     const css = (name: string, fallback: string) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
-    let colors = { ink: '#1b1f24', muted: '#5b6470', tone: '#4338ca', seen: '#0d6d66', coral: '#b13a0a', surface: '#ffffff' };
+    let colors = { ink: '#1b1f24', muted: '#5b6470', tone: '#454ead', seen: '#0a6a65', coral: '#993919', surface: '#ffffff' };
     const readColors = () => {
       colors = hero
-        ? { ink: 'rgba(255,255,255,0.9)', muted: 'rgba(255,255,255,0.35)', tone: '#a5b4fc', seen: '#ffffff', coral: '#fdba74', surface: 'transparent' }
-        : { ink: css('--ink', '#1b1f24'), muted: css('--muted', '#5b6470'), tone: css('--c-indigo', '#4338ca'), seen: css('--c-teal', '#0d6d66'), coral: css('--c-coral', '#b13a0a'), surface: css('--surface', '#ffffff') };
+        ? { ink: 'rgba(255,255,255,0.9)', muted: 'rgba(255,255,255,0.35)', tone: '#b4c1ff', seen: '#ffffff', coral: '#ffae93', surface: 'transparent' }
+        : { ink: css('--ink', '#1b1f24'), muted: css('--muted', '#5b6470'), tone: css('--c-indigo', '#454ead'), seen: css('--c-teal', '#0a6a65'), coral: css('--c-coral', '#993919'), surface: css('--surface', '#ffffff') };
     };
     readColors();
     new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

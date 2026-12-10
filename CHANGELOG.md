@@ -1,5 +1,42 @@
 # Changelog
 
+## [1.2.0-content1] — 2026-12-10 · First batch of real content from the owner (not yet deployed)
+### Added
+- **Publication 11:** Rana et al., "First-Principles Study … XGaO₂ (X = Rb and Cs) …", *Advanced Physics Research* 5(9), e70153 (2026), doi:10.1002/apxr.70153. Abstracts and keywords for all 11 papers.
+- **Research:** two new projects — "First-principles study of XGaO₂ (X = Rb, Cs) for green energy" (completed) and "Machine learning and data-driven modeling" (ongoing, lab); methods and results written for the collective-motion and soliton projects (drafts for the owner to edit; three findings left as placeholders).
+- **Teaching:** descriptions for all six courses and a teaching philosophy (drafts for the owner to edit).
+- **PhD profile:** summary, motivation and three research directions (drafts for the owner to edit).
+- **Mannaf Lab:** 12 B.Sc. students (names, programme, semester; Thesis Groups 01–03 and Project Group 01 as student groups; no phone numbers or e-mails anywhere; student IDs only in the git-ignored `private/roll-numbers.yaml`); collaborators Udoy Sankar Basak, Md. Habibul Bashar and Md. Ekramul Islam (linked to their co-authored papers); event "How to Write a Thesis with LaTeX" (11 Jan 2027, 10:00–15:00, Room 105, NUB); BSc opportunities **open** (information theory, machine learning, collective behavior); funding listed: NUB and the NST Fellowship.
+- **Books:** *Applied Mathematics for Maritime Studies* and *Spherical Trigonometry* (First Edition, with covers; status "forthcoming" until confirmed).
+- **Logo options:** "M" and "AM" monograms (not yet switched on).
+### Changed
+- International Maritime Academy hidden: position commented out, its two courses set to draft; teaching intro updated.
+- Removed dummy entries replaced by real content (MSc/undergraduate sample people, sample collaborator, sample seminar and workshop, sample student group).
+### Fixed
+- "1 publications" on research cards; larger tap area on co-author "Collaborator · profile" badges.
+### Verified
+- 0 errors/warnings/hints; model self-test passes; axe 0 violations on 57 pages × light/dark; HTML valid (58 files); 0 broken links (4,010 checked); new pages pass the 12-viewport audit; personal-data scan: no phone numbers, e-mails or student IDs anywhere in the site files or the built site.
+
+## [1.1.0-round3.2] — 2026-12-10 · Lab name (not yet deployed)
+- Lab full name and subtitle set to **"Collective Behavior & Complex Systems"** (owner's choice); the name stays "Mannaf Lab". Used in the lab header, the lab overview's search description and the lab share image (`src/data/lab.ts` → `fullName`, `descriptor`).
+
+## [1.1.0-round3.1] — 2026-12-10 · Site-wide audit: Lab chrome, colours, dummy content (not yet deployed)
+### Changed — Lab section
+- Name repetition removed: first screen of a lab page now shows "Mannaf" 3 times (was 6–7). Dropped the "← Md. Abde Mannaf" link in the lab menu (the site logo already goes home), the "MANNAF LAB" label above page titles, "of Mannaf Lab" in page intros, and the PI row in "At a glance" (the PI card follows). Wordmark subtitle: "Nonlinear Dynamics and Applied Mathematics".
+- Lab menu: text tabs with an indigo underline (same language as the main menu) instead of filled pills; sticky on tablet/desktop only. Inner lab headers are more compact (small wordmark, then the title).
+### Changed — colours
+- Harmonised palette: all seven strong tones at equal OKLCH lightness — teal #0a6a65, indigo #454ead, terracotta #993919, bronze #7e5104, forest #1d6d3c, berry #96325c, blue #016390 (dark mode: #88d9d1, #b4c1ff, #ffae93, #f0bd7d, #8fdca4, #ffa9cb, #83d1ff). Previous palette for reference: #0d6d66, #4338ca, #b13a0a, #8a5a05, #137138, #be185d, #0369a1.
+- Lab header band and footer share one deep navy (`--deep` #1c2141). Logo files, model figure and share images regenerated with the new colours.
+### Added
+- Clearly marked dummy content so every section is visible: 3 events (2 upcoming, 1 past with photos), 1 gallery album, 3 people (MSc, undergraduate, alumnus), 1 collaborator, 1 resource (placeholder PDF), 1 lecture note. `GALLERY.forcePage: true`.
+- Placeholder markers now render (highlighted) in people, collaborator, event, gallery, resource and lecture-note components; stripped from page titles, breadcrumbs, alt text and the photo viewer.
+### Fixed
+- Events: when several upcoming events finish between rebuilds, the browser now lists them newest-first under "Past" (was oldest-first). Filter buttons in a fixed order.
+- Event cards count photos from linked albums too.
+- Collaborators page heading order (cards are h2 there); member avatars on the lab overview have a proper accessible name; placeholder markers keep their contrast on tinted cards; resource download links have a larger tap area.
+### Verified
+- Events + Gallery functional tests 31/31 (incl. simulated dates 25 Jan and 1 Mar 2027); axe 0 violations on 52 pages × light/dark; HTML valid (53 files); 0 broken links (3,626 checked); 12 viewports × 27 pages: no overflow, no text < 12 px; Lighthouse mobile: Home 96/100/100/100, lab overview, events, gallery, people, publications 100×4, research project 99/100/100/100; CLS 0.
+
 ## [1.1.0-round3] — 2026-12-10 · Gallery / Lab life, design review, full regression (not yet deployed)
 ### Changed — design review
 - **Light theme by default.** The site always opens light; dark only when the visitor picks it with the toggle (remembered per browser). The device's dark setting is no longer followed; the browser bar colour follows the chosen theme.

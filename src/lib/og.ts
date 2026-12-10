@@ -5,6 +5,7 @@ import { stripPlaceholders } from './text';
 import { SECTION_TONE, type Tone } from './tone';
 import { activeMode, profileActive, PROFILE_PATH } from '@/data/academic-profile';
 import { galleryInfo } from './gallery';
+import { LAB } from '@/data/lab';
 
 export interface OgPage { path: string; title: string; eyebrow: string; tone: Tone; subtitle?: string; photo?: boolean }
 
@@ -20,7 +21,7 @@ const STATIC: OgPage[] = [
   { path: '/books/', title: 'Books', eyebrow: 'Teaching', tone: SECTION_TONE.books },
   { path: '/resources/', title: 'Resources', eyebrow: 'Teaching', tone: SECTION_TONE.resources },
   { path: '/news/', title: 'News', eyebrow: 'News', tone: SECTION_TONE.news, subtitle: 'Talks, publications and updates' },
-  { path: '/lab/', title: 'Mannaf Lab', eyebrow: 'Nonlinear Dynamics and Applied Mathematics', tone: 'indigo', subtitle: 'Collective behavior, nonlinear waves and mathematical modeling' },
+  { path: '/lab/', title: 'Mannaf Lab', eyebrow: LAB.descriptor, tone: 'indigo', subtitle: 'Collective behavior, nonlinear waves and mathematical modeling' },
   { path: '/lab/join-us/', title: 'Join Us', eyebrow: 'Mannaf Lab', tone: 'indigo', subtitle: 'MSc and BSc thesis opportunities' },
   { path: '/lab/people/', title: 'People', eyebrow: 'Mannaf Lab', tone: 'indigo', subtitle: 'Principal investigator, members and alumni' },
   { path: '/contact/', title: 'Contact', eyebrow: 'Contact', tone: SECTION_TONE.contact, subtitle: 'PhD supervisors, collaborators and students welcome' },

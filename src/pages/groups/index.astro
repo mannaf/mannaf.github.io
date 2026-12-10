@@ -11,7 +11,7 @@ const active = groups.filter((g) => g.data.status === 'active');
 const past = groups.filter((g) => g.data.status === 'past');
 const eyebrow = (g: (typeof groups)[number]) => [g.data.subject, g.data.session].filter(Boolean).join(' · ') || 'Student group';
 ---
-<LabLayout title="Student Groups" eyebrow="Mannaf Lab" intro="Course-based and study groups where students learn together, work on projects and share resources.">
+<LabLayout title="Student Groups" intro="Course-based and study groups where students learn together, work on projects and share resources.">
   {groups.length === 0 ? <EmptyState what="student groups" /> : (
     <>
       {active.length > 0 && (

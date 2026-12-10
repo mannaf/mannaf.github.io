@@ -5,4 +5,5 @@
 export const AUTHOR_ALIASES: Record<string, string> = {
   'Udoy S. Basak': 'Udoy Sankar Basak',
   'Habibul Bashar': 'Md Habibul Bashar',
+  'Md. Zuel Rana': 'Md Zuel Rana',
 };

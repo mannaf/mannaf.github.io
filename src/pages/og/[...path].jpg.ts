@@ -13,10 +13,10 @@ const fonts = [
   { name: 'Inter', data: font('inter', 'inter-latin-600-normal.woff'), weight: 600 as const, style: 'normal' as const },
 ];
 const TONE = {
-  teal: ['#0d6d66', '#dcf2ef'], indigo: ['#4338ca', '#e5e6fb'], coral: ['#b13a0a', '#fde6d8'], amber: ['#8a5a05', '#fbf0cf'],
-  green: ['#137138', '#dcf3e3'], rose: ['#be185d', '#fbe3ee'], sky: ['#0369a1', '#dcf0fa'],
+  teal: ['#0a6a65', '#dcf7f3'], indigo: ['#454ead', '#eaefff'], coral: ['#993919', '#ffeae3'], amber: ['#7e5104', '#ffedd7'],
+  green: ['#1d6d3c', '#e3f6e7'], rose: ['#96325c', '#ffe9f0'], sky: ['#016390', '#e0f3ff'],
 } as const;
-const STRIPE = ['#0d6d66', '#4338ca', '#b13a0a', '#8a5a05', '#137138', '#be185d', '#0369a1'];
+const STRIPE = ['#0a6a65', '#454ead', '#993919', '#7e5104', '#1d6d3c', '#96325c', '#016390'];
 const photo = `data:image/jpeg;base64,${readFileSync('public/images/profile/mannaf.jpg').toString('base64')}`;
 
 type Node = { type: string; props: Record<string, unknown> };

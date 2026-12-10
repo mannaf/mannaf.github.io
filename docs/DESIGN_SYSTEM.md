@@ -2,6 +2,8 @@
 
 Live reference: run `npm run dev` and open **/styleguide/** (toggle dark mode there).
 
+**Logo options:** two monograms in the site's serif (Newsreader) on a deep-navy tile with a teal soliton pulse — `public/images/logo/monogram-m.svg` ("M") and `monogram-am.svg` ("AM"), each with a `-dark.svg` version and a 512 px PNG. To use one, set `LOGO.image` / `LOGO.imageDark` in `src/data/settings.ts`. Until then the header shows the text logo. The drawing script is reproducible: letters are converted to outlines so the SVG looks the same everywhere.
+
 **Theme:** the site always opens in the **light** theme. Dark mode is used only when a visitor chooses it with the toggle in the header; the choice is remembered in that browser. (The device's own dark setting is deliberately ignored.)
 
 ## Principles
@@ -15,25 +17,27 @@ Editorial and minimal: one serif display face, one sans text face, a warm paper 
 | `ink` | #1b1f24 | #e8e6e1 | main text | 15.6 / 14.8 |
 | `muted` | #5b6470 | #9aa3ad | metadata | 5.65 / 7.22 |
 | `rule` | #e4e0d8 | #2a2e34 | dividers, borders | decorative |
-| `accent` | #0d6d66 | #5eead4 | links, buttons, active nav | 5.83 / 12.5 |
+| `accent` | #0a6a65 | #88d9d1 | links, buttons, active nav | 6.07 / 11.3 |
 | `accent-soft` | #e6eef0 | #1e2e34 | tags, hover | — |
 | `highlight` | #9a5418 | #e0a060 | rare emphasis, placeholders | 5.42 / 8.23 |
-| `footer` / `footer-ink` | #172036 / #e9efee | #0c0e10 / #d9dcd8 | dark footer | 11.6 / 14.0 (≥ 5.2 at 60 % opacity) |
+| `footer` / `footer-ink` | #1c2141 / #e9efee | #0c0e10 / #d9dcd8 | dark footer (same deep navy as the lab header, `--deep`) | 13.4 / 14.0 |
 
 Use in Tailwind as `text-ink`, `bg-paper`, `border-rule`, `text-accent`, etc. Never hard-code hex values in components.
 
 ## Colour palette (tones)
-Seven tones give each section its own colour. Strong value = text, lines, solid cards; soft value = backgrounds and tags. All strong tones reach ≥ 5.0:1 on paper, on their soft tint, and with white text (light mode); ≥ 7.7:1 in dark mode.
+Seven tones give each section its own colour. Strong value = text, lines, solid buttons; soft value = backgrounds and tags. **Harmonised set (Dec 2026):** every strong tone has the same lightness in the OKLCH colour space (L 0.475), so no colour shouts louder than another — muted "jewel" tones instead of the earlier mix of electric and dull colours. All strong tones reach ≥ 5.6:1 on paper, on their soft tint, and with white text; ≥ 8.1:1 in dark mode.
 
 | Tone | Light strong / soft | Dark strong / soft | Used for |
 |---|---|---|---|
-| teal | #0d6d66 / #dcf2ef | #5eead4 / #12302d | About, Contact, primary accent |
-| indigo | #4338ca / #e5e6fb | #a5b4fc / #1f2145 | Research, PhD Profile |
-| coral | #b13a0a / #fde6d8 | #fdba74 / #3a2116 | Publications |
-| amber | #8a5a05 / #fbf0cf | #fcd34d / #352b10 | Teaching, Resources |
-| green | #137138 / #dcf3e3 | #86efac / #13301e | Research Teams, Q1 badges |
-| rose | #be185d / #fbe3ee | #f9a8d4 / #3a1628 | Student Groups, Books |
-| sky | #0369a1 / #dcf0fa | #7dd3fc / #10293a | News, Search, Q2 badges |
+| teal | #0a6a65 / #dcf7f3 | #88d9d1 / #07312e | About, Contact, primary accent |
+| indigo | #454ead / #eaefff | #b4c1ff / #242840 | Research, Mannaf Lab |
+| coral (terracotta) | #993919 / #ffeae3 | #ffae93 / #3d2219 | Publications |
+| amber (bronze) | #7e5104 / #ffedd7 | #f0bd7d / #38260f | Teaching, Resources |
+| green (forest) | #1d6d3c / #e3f6e7 | #8fdca4 / #18301f | Research Teams, Q1 badges |
+| rose (berry) | #96325c / #ffe9f0 | #ffa9cb / #3c202b | Student Groups, Books, PhD Profile |
+| sky | #016390 / #e0f3ff | #83d1ff / #122d3e | News, Search, Q2 badges |
+
+The previous palette (Round 3 and earlier) is listed in `CHANGELOG.md` under 1.1.0-round3.1 if you ever want it back.
 
 **How it works:** add `tone-<name>` to any wrapper (or pass `tone="…"` to `PageLayout`, `DetailLayout`, `SectionHeader`, `Card`, `Tag`); children use `text-tone`, `bg-tone`, `bg-tone-soft`, `border-tone`. Tags with `auto={label}` get a stable colour from their text, so the same keyword has the same colour everywhere. Section → tone mapping lives in `src/lib/tone.ts`.
 
@@ -98,11 +102,12 @@ Premium principle: **typography first, colour as accent** — no icons in the me
 ## Mannaf Lab identity
 - **Wordmark:** `lab/LabMark.astro` — "Mannaf Lab" in Newsreader beside the **sight-sector mark** (`src/lib/lab-mark.ts`): rounded indigo tile, translucent 100° vision sector, coral observer arrow, dots coloured by the sight-angle model (white = seen, amber = in circle outside arc, faint = outside). Legible from 28 px.
 - **Animation:** `lab/SightSector.astro` — canvas port of the MATLAB frame loop; `hero` variant (light on the lab band, desktop only) and `interactive` variant (legend, read-out, sliders). Starts paused with reduced motion; pauses off-screen.
-- **Lab pages** (`layouts/LabLayout.astro`): deep indigo header band (`.lab-band`, #1f1d4d with soft coral/teal glows), white text, multicolour wave at the bottom; then a sticky lab menu bar (`lab/LabNav.astro`, active item = filled indigo pill, "← Md. Abde Mannaf" link back to the personal site). Content uses the indigo tone and the same components as the rest of the site.
+- **Lab pages** (`layouts/LabLayout.astro`): deep navy header band (`.lab-band`, `--deep` #1c2141 — the same colour as the footer — with faint terracotta/teal glows), white text, multicolour wave at the bottom. The lab name appears **once** in the band (small wordmark), followed by the page title; no extra "Mannaf Lab" label. Then the lab tabs (`lab/LabNav.astro`): plain text tabs with a 2 px indigo underline for the current page — the same language as the main menu, one size smaller — sticky under the main menu on tablets and desktops, not sticky on phones. Filled pills are reserved for filter buttons, so tabs and filters never look alike.
 - **People cards** (`lab/PersonCard.astro`): photo only with consent, otherwise initials (`lab/Avatar.astro`); empty fields never rendered; alumni get a tinted "Completed · Now:" line.
 - **Events** (`lab/EventCard.astro`): calendar date block in the event type's tone (seminar sky, workshop teal, conference indigo, guest lecture coral, meeting green, training/award amber, celebration rose); type filter chips.
 - **Join Us** (`lab/OpportunityCard.astro`): green "Open" badge or neutral "Not currently recruiting"; numbered application checklist on a soft indigo→teal panel.
 - **Main menu:** "Mannaf Lab" dropdown with two labelled columns (The Lab / Activities); items with no content yet are hidden.
+- **Name discipline:** on a lab page the first screen shows the owner's name once (site logo) and the lab name twice (menu item and band wordmark). Page intros say "the lab", not "Mannaf Lab"; the overview names the PI once in the status line and again only in the PI card.
 - **Gallery** (`/lab/gallery/`, `media/Gallery.astro`): year headings in large indigo serif, then one album per event/occasion (serif title, date · type · count, one-line summary) with a 3-column grid of 4:3 tiles; at most 6 tiles per album, the last showing "+N" over the photo. Viewer: full-screen near-black stage, photo counter, caption and credit centred below, large previous/next buttons, swipe on touch, focus returns to the photo you opened. Filter chips by category, as on Events. On `/lab/`, "Lab life" shows the newest 6 photos in one row.
 
 ## Search pop-up

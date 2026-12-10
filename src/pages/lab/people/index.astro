@@ -16,7 +16,7 @@ const alumni = by('alumni');
 const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD;
 const present = shown.filter((c) => people.some((p) => p.data.category === c));
 ---
-<LabLayout title="People" eyebrow="Mannaf Lab" intro="The principal investigator, current members and alumni of Mannaf Lab.">
+<LabLayout title="People" intro="The principal investigator, current members and alumni.">
   <PICard />
 
   {useFilter && (

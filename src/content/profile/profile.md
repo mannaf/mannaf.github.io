@@ -41,14 +41,15 @@ positions:
       - Teaching Differential Equations, Linear Algebra, Probability, and Statistics.
       - Supervising undergraduate research projects in Machine Learning, Mathematical Modeling, and Computational Analysis.
       - Conducting research in nonlinear dynamics and collective systems.
-  - title: Visiting Lecturer
-    department: Department of Marine Engineering and Nautical Science
-    institution: International Maritime Academy
-    location: Gazipur, Bangladesh
-    start: Aug 2025
-    current: true
-    duties:
-      - Teaching Engineering Mathematics and Applied Mathematics.
+  # Hidden for now at the owner's request (Dec 2026) — remove the "# " in front of these lines to show it again.
+  # - title: Visiting Lecturer
+  #   department: Department of Marine Engineering and Nautical Science
+  #   institution: International Maritime Academy
+  #   location: Gazipur, Bangladesh
+  #   start: Aug 2025
+  #   current: true
+  #   duties:
+  #     - Teaching Engineering Mathematics and Applied Mathematics.
   - title: Lecturer
     department: Department of Mathematics
     institution: European University of Bangladesh

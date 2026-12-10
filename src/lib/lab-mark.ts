@@ -11,7 +11,7 @@ const HEADING = 42, SIGHT = 100, R = 23;
 // Points in model space (relative to the observer, y up)
 const POINTS: [number, number][] = [[13, 12.5], [19.5, 4.5], [4.5, 18.5], [-7.5, 11], [21, -5.5], [25.5, 22]];
 
-export function labMarkSvg({ tile = '#4338ca', size = 40, title }: { tile?: string; size?: number; title?: string } = {}) {
+export function labMarkSvg({ tile = '#454ead', size = 40, title }: { tile?: string; size?: number; title?: string } = {}) {
   const toSvg = ([x, y]: [number, number]) => `${(C.x + x).toFixed(2)},${(C.y - y).toFixed(2)}`;
   const wedge = sectorPath(0, 0, R, HEADING, SIGHT, 48).map(toSvg).join(' ');
   const dots = POINTS.map(([x, y]) => {
@@ -36,6 +36,6 @@ export function labMarkSvg({ tile = '#4338ca', size = 40, title }: { tile?: stri
     + `<circle cx="${C.x}" cy="${C.y}" r="${R}" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.8" stroke-dasharray="1.6 1.6"/>`
     + `<polygon points="${wedge}" fill="#ffffff" fill-opacity="0.2" stroke="#ffffff" stroke-opacity="0.55" stroke-width="0.8" stroke-linejoin="round"/>`
     + dots
-    + `<polygon points="${tri}" fill="#fdba74" stroke="#1f1d4d" stroke-width="0.9" stroke-linejoin="round"/>`
+    + `<polygon points="${tri}" fill="#ffae93" stroke="#1c2141" stroke-width="0.9" stroke-linejoin="round"/>`
     + `</g></svg>`;
 }

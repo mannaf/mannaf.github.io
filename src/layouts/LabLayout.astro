@@ -1,5 +1,5 @@
 ---
-/** Mannaf Lab pages: deep-indigo lab header with wordmark, lab menu bar, then content. */
+/** Mannaf Lab pages: deep-navy lab header (wordmark once, then the page title), lab tabs, then content. */
 import BaseLayout from './BaseLayout.astro';
 import LabMark from '@/components/lab/LabMark.astro';
 import LabNav from '@/components/lab/LabNav.astro';
@@ -13,13 +13,13 @@ const { title, intro, description = intro, eyebrow, searchable = true, home = fa
   <header class="lab-band relative overflow-hidden text-white">
     <div class:list={['container-page relative pt-8 pb-8 sm:pt-14 sm:pb-12', Astro.slots.has('band-aside') && 'lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:gap-12']}>
       <div>
-      <a href="/lab/" class="inline-block no-underline"><LabMark size={home ? 'lg' : 'md'} inverse subtitle={home} /></a>
+      <a href="/lab/" class="inline-block rounded-md no-underline opacity-95 transition hover:opacity-100"><LabMark size={home ? 'lg' : 'sm'} inverse subtitle={home} /></a>
       {!home && <>
-        {eyebrow && <p class="mt-8 text-xs font-medium uppercase tracking-[0.1em] text-white/75">{eyebrow}</p>}
-        <h1 class="mt-2 max-w-3xl text-4xl !text-white sm:text-[2.6rem]">{title}</h1>
+        {eyebrow && <p class="mt-6 text-xs font-medium uppercase tracking-[0.1em] text-white/75">{eyebrow}</p>}
+        <h1 class:list={['max-w-3xl text-4xl !text-white sm:text-[2.6rem]', eyebrow ? 'mt-2' : 'mt-6']}>{title}</h1>
       </>}
       {home && <h1 class="sr-only">{title}</h1>}
-      {intro && <p class:list={['max-w-2xl text-lg text-white/85', home ? 'mt-8 text-xl leading-relaxed' : 'mt-4']}>{intro}</p>}
+      {intro && <p class:list={['max-w-2xl text-lg text-white/85', home ? 'mt-8 leading-relaxed sm:text-xl' : 'mt-4']}>{intro}</p>}
       <slot name="hero" />
       </div>
       {Astro.slots.has('band-aside') && <div class="hidden lg:block"><slot name="band-aside" /></div>}

@@ -26,7 +26,13 @@ The question of sight-angle can be explored directly. The observer below turns i
 <SightSector />
 
 ## Methods
-[[PLACEHOLDER: methods — e.g. agent-based model used, information measures (transfer entropy, mutual information), simulation setup]]
+- **Agent-based models of collective motion.** Each agent moves with a heading and speed and adjusts them in response to neighbours it can perceive. Perception is limited in two ways that the studies vary systematically: the **sight angle** (the field of view around the heading, as in the interactive model above) and the **cutoff distance** (the interaction range).
+- **Simulation.** Groups of agents are simulated over many time steps and parameter settings in MATLAB and Python, producing time series of positions and headings for every individual.
+- **Information-theoretic analysis.** Information measures computed from these time series quantify how much an individual's future motion depends on what its neighbours did — that is, how information flows from agent to agent and how much of the group's distributed information each individual effectively integrates.
+- **Parameter studies.** Comparing these measures across sight angles and cutoff distances shows how perception constraints shape information transfer in the group.
 
 ## Results and figures
-[[PLACEHOLDER: key results and figures]]
+- **Sight angle.** The first study quantified how an agent's sight angle shapes the information it receives from the group, using the information-theoretic approach above. [[PLACEHOLDER: one or two sentences on the main finding]]
+- **Cutoff distance.** The second study examined how the interaction cutoff distance affects information transfer among a collectively moving group. [[PLACEHOLDER: one or two sentences on the main finding]]
+
+Both studies were presented at the A. F. Mujibur Rahman – Bangladesh Mathematical Society National Mathematics Conference (Jahangirnagar University, January 2023). [[PLACEHOLDER: add a figure of information transfer versus sight angle or cutoff distance]]

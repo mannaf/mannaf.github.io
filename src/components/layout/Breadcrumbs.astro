@@ -1,7 +1,7 @@
 ---
 interface Props { items: { label: string; href?: string }[] }
 const { items } = Astro.props;
-const all = [{ label: 'Home', href: '/' }, ...items];
+const all = [{ label: 'Home', href: '/' }, ...items].map((c) => ({ ...c, label: c.label.replace(/\[\[PLACEHOLDER:?\s*([^\]]*)\]\]/g, '$1') }));
 ---
 <nav aria-label="Breadcrumb" class="text-sm text-muted">
   <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">

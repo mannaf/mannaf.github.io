@@ -29,7 +29,7 @@ const research = (await getEntries(d.research)).filter(Boolean).filter(isPublish
 const pubs = (await getEntries(d.publications)).filter(Boolean).filter(isPublished);
 const title = stripPlaceholders(d.title);
 ---
-<DetailLayout tone="indigo" title={title} description={stripPlaceholders(d.summary)} image={d.poster} eyebrow={TYPE_LABEL[d.type]}
+<DetailLayout tone="indigo" title={d.title} description={stripPlaceholders(d.summary)} image={d.poster} eyebrow={TYPE_LABEL[d.type]}
   crumbs={[{ label: 'Mannaf Lab', href: '/lab/' }, { label: 'Events', href: '/lab/events/' }, { label: title }]}>
   <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
   {d.poster && <img src={d.poster} alt={d.posterAlt ?? `Poster: ${title}`} class="not-prose mb-8 w-full max-w-md rounded-md border border-rule" />}
@@ -41,11 +41,11 @@ const title = stripPlaceholders(d.title);
   <Fragment slot="aside">
     <dl class="space-y-4" data-end={lastDay(event)}>
       <div><dt class="eyebrow mb-1">When</dt><dd class="text-ink">{dateRange(event)}{timeRange(event) && <><br />{timeRange(event)}</>}</dd></div>
-      {d.venue && <div><dt class="eyebrow mb-1">Venue</dt><dd class="text-ink">{d.venue}</dd></div>}
+      {d.venue && <div><dt class="eyebrow mb-1">Venue</dt><dd class="text-ink"><Text value={d.venue} /></dd></div>}
       {d.online && <div><dt class="eyebrow mb-1">Online</dt><dd><a href={d.online} target="_blank" rel="noopener" class="link-underline">Join link ↗</a></dd></div>}
       <div><dt class="eyebrow mb-1">Type</dt><dd class="text-ink">{TYPE_LABEL[d.type]}</dd></div>
-      {d.speakers.length > 0 && <div><dt class="eyebrow mb-1">Speakers</dt><dd class="text-ink">{d.speakers.join(', ')}</dd></div>}
-      {d.organizers.length > 0 && <div><dt class="eyebrow mb-1">Organizers</dt><dd class="text-ink">{d.organizers.join(', ')}</dd></div>}
+      {d.speakers.length > 0 && <div><dt class="eyebrow mb-1">Speakers</dt><dd class="text-ink"><Text value={d.speakers.join(', ')} /></dd></div>}
+      {d.organizers.length > 0 && <div><dt class="eyebrow mb-1">Organizers</dt><dd class="text-ink"><Text value={d.organizers.join(', ')} /></dd></div>}
       {upcoming && d.registration && <div data-registration><dt class="eyebrow mb-1">Registration</dt><dd><a href={d.registration} target="_blank" rel="noopener" class="link-underline font-medium">Register ↗</a></dd></div>}
     </dl>
   </Fragment>

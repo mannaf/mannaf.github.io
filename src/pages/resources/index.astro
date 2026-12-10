@@ -4,6 +4,7 @@ import PageLayout from '@/layouts/PageLayout.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import Tag from '@/components/ui/Tag.astro';
+import Text from '@/components/ui/Text.astro';
 import { byOrder, isPublished } from '@/lib/format';
 
 const resources = (await getCollection('resources', isPublished)).sort(byOrder);
@@ -20,11 +21,11 @@ const titles = new Map(await Promise.all(resources.map(async (r) => [r.id, await
         {list!.map((r) => (
           <li class="flex flex-col gap-2 py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
             <div>
-              <p class="font-serif text-lg text-ink">{r.data.title}</p>
-              <p class="mt-1 text-sm text-muted">{r.data.summary}</p>
+              <p class="font-serif text-lg text-ink"><Text value={r.data.title} /></p>
+              <p class="mt-1 text-sm text-muted"><Text value={r.data.summary} /></p>
               <ul class="mt-2 flex flex-wrap gap-2">{titles.get(r.id) && <li><Tag href={`/teaching/${r.data.course!.id}/`}>{titles.get(r.id)}</Tag></li>}{r.data.topics.map((t) => <li><Tag auto={t}>{t}</Tag></li>)}</ul>
             </div>
-            <a href={r.data.file ?? r.data.url} {...(r.data.file ? { download: '' } : { target: '_blank', rel: 'noopener' })} class="shrink-0 text-sm font-medium link-underline">
+            <a href={r.data.file ?? r.data.url} {...(r.data.file ? { download: '' } : { target: '_blank', rel: 'noopener' })} class="inline-block shrink-0 py-1.5 text-sm font-medium link-underline">
               {r.data.file ? 'Download' : 'Open'} {r.data.file ? `(${r.data.file.split('.').pop()?.toUpperCase()})` : '↗'}
             </a>
           </li>

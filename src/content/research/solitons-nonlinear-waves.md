@@ -23,4 +23,14 @@ This strand studies nonlinear wave equations that model optical pulses, water wa
 A typical object of study is the travelling-wave reduction $u(x,t) = U(\xi)$ with $\xi = x - ct$, which turns a nonlinear PDE into an ODE whose phase portrait reveals solitary-wave and periodic solutions.
 
 ## Methods
-[[PLACEHOLDER: methods summary — e.g. analytical techniques used across the papers]]
+- **Reduction to ordinary differential equations.** A travelling-wave transformation (with a Galilean transformation where needed) turns each nonlinear PDE into an ODE that can be solved in closed form.
+- **Analytical solution techniques.** Across the papers: the unified method, the improved Bernoulli sub-equation function (IBSEF) method, the extended fractional Riccati expansion method, the modified extended auxiliary mapping method, the extended tanh and modified extended tanh methods, the new form of modified Kudryashov's method, the simplest equation method and the sine-Gordon expansion method. Solutions come out as hyperbolic, trigonometric, exponential and rational functions with free parameters.
+- **Fractional calculus.** Truncated M-fractional, conformable and beta fractional derivatives are used to study how the fractional order reshapes the waves.
+- **Stability and dynamics.** Phase-plane and bifurcation analysis of the associated Hamiltonian system identifies the equilibrium points (saddles, centres, foci, nodes) that govern each family of solutions; modulation instability analysis and perturbations test stability and expose chaotic behaviour.
+- **Visualization.** Solutions are explored in two- and three-dimensional plots, mostly in MATLAB, to see how each parameter changes the wave profile.
+
+## Results
+- **Rich families of soliton solutions.** Kink and anti-kink waves, bright and dark solitons, breathers, periodic, lump and rogue waves, W-shaped and multi-bell waves — many of them reported for the first time for the model concerned.
+- **Physical parameters change the wave.** In the simplified modified Camassa–Holm model, the wind parameter controls wave amplification while friction governs energy dissipation; in the (2+1)-dimensional Chaffee–Infante equation, the diffusion and degradation coefficients switch the solution between kink, breather and periodic forms.
+- **Fractional order matters.** For the M-fractional gBKP, paraxial-wave and Klein–Gordon models, the fractional parameters visibly reshape the solitons, connecting the analysis to optical communication and fluid flows.
+- **Stability is established.** Bifurcation and phase-portrait analysis identifies the equilibrium structure behind each solution family, and modulation instability analysis confirms the stability of the solutions of the M-fractional Lonngren-wave equation.

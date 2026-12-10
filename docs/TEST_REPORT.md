@@ -1,5 +1,24 @@
 # Test report
 
+## Round 3.1 audit — 10 December 2026 (dummy content on every section, new palette, Lab chrome)
+**Build:** 53 HTML pages, local production build + `astro preview`, Chromium (Playwright).
+
+| Area | Result |
+|---|---|
+| `astro check` / build / `npm test` | ✅ 0 errors, 0 warnings, 0 hints; model self-test passes |
+| Events + Gallery functional tests | ✅ 31/31 — upcoming soonest-first, past newest-first, filters, simulated dates (25 Jan and 1 Mar 2027 move events to Past correctly, "no upcoming" message), multi-day range, time, venue, speakers, related research, event photos + viewer, lab overview sections, menu items, gallery filters, viewer (counter, caption, credit, arrows, wrap, Escape, focus return), small previews, no raw markers in alt text, no JS errors |
+| Without JavaScript | ✅ events, gallery photos and people visible |
+| Accessibility (axe-core, WCAG 2.2 AA + best practice) | ✅ 0 violations — 52 pages × light/dark, including open photo viewers |
+| HTML validity | ✅ 53 files valid |
+| Links | ✅ 3,626 internal references, 0 broken |
+| Layout, 12 viewports × 27 pages | ✅ no overflow, nothing off-screen, no text < 12 px, no small tap targets |
+| Lighthouse mobile | ✅ Home 96/100/100/100 · lab overview, events, gallery, people, publications 100×4 · research project 99/100/100/100 · CLS 0 |
+| Name repetition (first screen, lab pages) | ✅ 3 mentions (site logo, menu item, lab wordmark) — was 6–7 |
+
+Bugs found and fixed in this audit: events finishing between rebuilds were listed oldest-first under Past; collaborators page heading order; lab-overview avatar link names; placeholder contrast on tinted cards; duplicate CSS class; small "Download" tap area.
+
+---
+
 ## Round 3 regression — 10 December 2026
 **Build:** 45 HTML pages (real content) and 49 pages with synthetic test photos (a test copy, deleted afterwards). Local production build + `astro preview`, Chromium (Playwright).
 

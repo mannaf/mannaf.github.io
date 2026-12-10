@@ -38,4 +38,4 @@ export async function resolvePeople(refs: { id: { id: string }; role?: string }[
 }
 
 export const initials = (name: string) =>
-  name.replace(/^(md|mst|mohd|dr|prof)\.?\s+/i, '').replace(/^(মোঃ|মোছাঃ|মো\.|ডঃ|ড\.)\s*/u, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+  name.replace(/\[\[PLACEHOLDER:?\s*([^\]]*)\]\]/g, '$1').replace(/^(md|mst|mohd|dr|prof)\.?\s+/i, '').replace(/^(মোঃ|মোছাঃ|মো\.|ডঃ|ড\.)\s*/u, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');

@@ -1,4 +1,5 @@
 ---
+import Text from '@/components/ui/Text.astro';
 /** Collaborator profile — only for collaborators with a biography, projects or joint papers. */
 import { getEntries, render } from 'astro:content';
 import DetailLayout from '@/layouts/DetailLayout.astro';
@@ -24,10 +25,10 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
   crumbs={[{ label: 'Mannaf Lab', href: '/lab/' }, { label: 'Collaborators', href: '/lab/collaborators/' }, { label: d.name }]}>
   <div slot="lead" class="mt-6 flex items-center gap-5">
     <Avatar name={d.name} photo={d.photo} size="md" />
-    <div>{d.designation && <p class="text-ink">{d.designation}</p>}{aff && <p class="text-muted">{aff}</p>}</div>
+    <div>{d.designation && <p class="text-ink"><Text value={d.designation} /></p>}{aff && <p class="text-muted"><Text value={aff} /></p>}</div>
   </div>
   <Content />
-  {d.interests.length > 0 && (<><h2>Research interests</h2><ul class="not-prose flex flex-wrap gap-2">{d.interests.map((i) => <li><Tag auto={i}>{i}</Tag></li>)}</ul></>)}
+  {d.interests.length > 0 && (<><h2>Research interests</h2><ul class="not-prose flex flex-wrap gap-2">{d.interests.map((i) => <li><Tag auto={i}><Text value={i} /></Tag></li>)}</ul></>)}
   {projects.length > 0 && (<><h2>Joint research projects</h2><ul>{projects.map((r) => <li><a href={`/research/${r.id}/`}>{r.data.title}</a></li>)}</ul></>)}
   {listed.length > 0 && (<><h2>Related publications</h2><ol class="not-prose space-y-3">{listed.map((p) => <PubItem pub={p} />)}</ol></>)}
   {coauthorQuery && <p><a href={`/publications/?q=${encodeURIComponent(coauthorQuery)}`}>All joint publications →</a></p>}

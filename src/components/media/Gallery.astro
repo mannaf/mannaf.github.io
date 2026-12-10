@@ -5,6 +5,7 @@
  * Photos in public/images/gallery|events|news/ get a small automatic preview in the grid; the viewer shows the original.
  */
 import { thumbFor } from '@/lib/gallery';
+import { stripPlaceholders as plain } from '@/lib/text';
 interface Img { src: string; alt: string; caption?: string; credit?: string; thumb?: string }
 interface Props {
   images: Img[];
@@ -20,7 +21,8 @@ interface Props {
   class?: string;
 }
 const { images, title, label, captions = true, layout = 'grid', max, class: cls } = Astro.props;
-const items = images.map((img) => ({ ...img, thumb: img.thumb ?? thumbFor(img.src) }));
+// Placeholder markers are shown as plain words here (alt text, captions in the viewer).
+const items = images.map((img) => ({ ...img, alt: plain(img.alt), caption: img.caption && plain(img.caption), credit: img.credit && plain(img.credit), thumb: img.thumb ?? thumbFor(img.src) }));
 const shown = max && items.length > max ? items.slice(0, max) : items;
 const more = items.length - shown.length;
 const cols =

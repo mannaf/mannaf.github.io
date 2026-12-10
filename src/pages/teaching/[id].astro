@@ -37,12 +37,12 @@ const { Content } = await render(entry);
       {notes.map((n) => (
         <li><a href={`/teaching/notes/${n.id}/`} class="grid gap-1 py-4 text-ink no-underline hover:text-accent sm:grid-cols-[90px_1fr]">
           <span class="text-sm text-muted">{n.data.lecture ? `Lecture ${n.data.lecture}` : n.data.date ? formatDate(n.data.date, 'short') : ''}</span>
-          <span><span class="font-serif text-lg">{n.data.title}</span>{n.data.summary && <span class="block text-sm text-muted">{n.data.summary}</span>}</span>
+          <span><span class="font-serif text-lg"><Text value={n.data.title} /></span>{n.data.summary && <span class="block text-sm text-muted"><Text value={n.data.summary} /></span>}</span>
         </a></li>
       ))}
     </ol>
   )}
-  {resources.length > 0 && (<><h2>Resources</h2><ul>{resources.map((r) => <li><a href={r.data.file ?? r.data.url} download={r.data.file ? '' : undefined}>{r.data.title}</a> — {r.data.summary}</li>)}</ul></>)}
+  {resources.length > 0 && (<><h2>Resources</h2><ul>{resources.map((r) => <li><a href={r.data.file ?? r.data.url} download={r.data.file ? '' : undefined}><Text value={r.data.title} /></a> — <Text value={r.data.summary} /></li>)}</ul></>)}
   {groups.length > 0 && (<><h2>Student groups</h2><ul>{groups.map((g) => <li><a href={`/groups/${g.id}/`}><Text value={g.data.name} /></a></li>)}</ul></>)}
   <Fragment slot="aside">
     <dl class="space-y-4">

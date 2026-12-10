@@ -25,7 +25,7 @@ for (let k = 0; k < 360 / D.STEP; k++) {
 const res = pointsInSector(px, py, cx, cy, D.RADIUS, heading, D.SIGHT_ANGLE);
 const wedge = sectorPath(cx, cy, D.RADIUS, heading, D.SIGHT_ANGLE, 96).map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
 const dot = (r, i) => {
-  const [fill, rad] = r.inSector ? ['#0d6d66', 11] : r.inCircle ? ['#d97706', 10] : ['#c9c4ba', 8];
+  const [fill, rad] = r.inSector ? ['#0a6a65', 11] : r.inCircle ? ['#d97706', 10] : ['#c9c4ba', 8];
   return `<circle cx="${X(px[i]).toFixed(1)}" cy="${Y(py[i]).toFixed(1)}" r="${rad}" fill="${fill}" stroke="#1b1f24" stroke-width="2"/>`;
 };
 const seen = res.filter((r) => r.inSector).length;
@@ -34,10 +34,10 @@ const fig = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 <rect width="${W}" height="${H}" fill="#faf8f4"/>
 <rect x="${X(-100)}" y="${Y(100)}" width="${200 * S}" height="${200 * S}" fill="#ffffff" stroke="#1b1f24" stroke-width="3"/>
 <circle cx="${X(cx)}" cy="${Y(cy)}" r="${D.RADIUS * S}" fill="none" stroke="#8a8f98" stroke-width="2.5" stroke-dasharray="10 8"/>
-<polygon points="${wedge}" fill="#4338ca" fill-opacity="0.22"/>
-<line x1="${X(cx)}" y1="${Y(cy)}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#4338ca" stroke-width="5" stroke-linecap="round"/>
+<polygon points="${wedge}" fill="#454ead" fill-opacity="0.22"/>
+<line x1="${X(cx)}" y1="${Y(cy)}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#454ead" stroke-width="5" stroke-linecap="round"/>
 ${res.map(dot).join('\n')}
-<polygon points="${X(cx)},${Y(cy) - 16} ${X(cx) - 14},${Y(cy) + 12} ${X(cx) + 14},${Y(cy) + 12}" fill="#b13a0a"/>
+<polygon points="${X(cx)},${Y(cy) - 16} ${X(cx) - 14},${Y(cy) + 12} ${X(cx) + 14},${Y(cy) + 12}" fill="#993919"/>
 <g font-family="Georgia, serif" fill="#1b1f24">
   <text x="90" y="200" font-size="58">Sight-angle model</text>
   <text x="90" y="262" font-size="30" fill="#5b6470" font-family="Helvetica, Arial, sans-serif">Which agents can an observer see?</text>
@@ -45,10 +45,10 @@ ${res.map(dot).join('\n')}
 <g font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#1b1f24">
   <text x="90" y="360">Radius R = ${D.RADIUS} · sight angle = ${D.SIGHT_ANGLE}°</text>
   <text x="90" y="410">Heading = ${heading}° · points seen: ${seen}/${D.N_POINTS}</text>
-  <circle cx="104" cy="500" r="11" fill="#0d6d66" stroke="#1b1f24" stroke-width="2"/><text x="132" y="510">Inside sight sector</text>
+  <circle cx="104" cy="500" r="11" fill="#0a6a65" stroke="#1b1f24" stroke-width="2"/><text x="132" y="510">Inside sight sector</text>
   <circle cx="104" cy="556" r="10" fill="#d97706" stroke="#1b1f24" stroke-width="2"/><text x="132" y="566">In circle, outside arc</text>
   <circle cx="104" cy="612" r="8" fill="#c9c4ba" stroke="#1b1f24" stroke-width="2"/><text x="132" y="622">Outside circle</text>
-  <polygon points="104,652 90,678 118,678" fill="#b13a0a"/><text x="132" y="676">Observer</text>
+  <polygon points="104,652 90,678 118,678" fill="#993919"/><text x="132" y="676">Observer</text>
 </g>
 </svg>`;
 await sharp(Buffer.from(fig)).png({ compressionLevel: 9 }).toFile('public/images/research/sight-sector-model.png');

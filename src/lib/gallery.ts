@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { GALLERY } from '@/data/lab';
 import { isPublished } from '@/lib/format';
 import { TYPE_LABEL } from '@/lib/events';
+import { stripPlaceholders } from '@/lib/text';
 
 export type Photo = { src: string; alt: string; caption?: string; credit?: string; thumb: string };
 export type Album = {
@@ -78,4 +79,4 @@ export async function galleryInfo() {
 
 /** Newest photos across all albums, for the lab overview strip. */
 export const latestPhotos = (albums: Album[], n = GALLERY.overviewStrip) =>
-  albums.flatMap((a) => a.photos.map((p) => ({ ...p, caption: p.caption ?? a.title }))).slice(0, n);
+  albums.flatMap((a) => a.photos.map((p) => ({ ...p, caption: p.caption ?? stripPlaceholders(a.title) }))).slice(0, n);

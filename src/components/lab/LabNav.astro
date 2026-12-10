@@ -7,13 +7,11 @@ const counts = await navCounts();
 const items = labNav.filter((i) => !i.requires || counts[i.requires] > 0);
 const active = (href: string) => (href === '/lab/' ? path === '/lab/' : path.startsWith(href));
 ---
-<nav aria-label="Mannaf Lab" class="tone-indigo sticky top-16 z-30 border-b border-rule bg-surface/95 backdrop-blur">
-  <div data-labbar class="container-page flex items-center gap-1 overflow-x-auto py-1.5 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-    <a href="/" class="mr-2 hidden shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-muted no-underline hover:text-ink md:flex">← <span class="font-serif">Md. Abde Mannaf</span></a>
-    <span class="mr-2 hidden h-5 w-px bg-rule md:block" aria-hidden="true"></span>
+<nav aria-label="Mannaf Lab" class="tone-indigo z-30 border-b border-rule bg-surface/95 backdrop-blur md:sticky md:top-16">
+  <div data-labbar class="container-page flex items-center gap-7 overflow-x-auto text-[0.9rem] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     {items.map((i) => (
       <a href={i.href} aria-current={active(i.href) ? 'page' : undefined}
-        class="shrink-0 rounded-full px-3 py-1.5 font-medium text-ink no-underline transition hover:bg-tone-soft hover:text-tone aria-[current=page]:bg-tone aria-[current=page]:text-white dark:aria-[current=page]:text-paper">{i.label}</a>
+        class="relative shrink-0 py-3.5 font-medium text-muted no-underline transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:origin-left after:scale-x-0 after:rounded-full after:bg-tone after:transition-transform hover:text-ink hover:after:scale-x-100 aria-[current=page]:text-tone aria-[current=page]:after:scale-x-100">{i.label}</a>
     ))}
   </div>
 </nav>
