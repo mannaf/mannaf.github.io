@@ -76,13 +76,13 @@ education:
     institution: Pabna University of Science and Technology, Bangladesh
     start: "2017"
     end: "2019"
-    result: "CGPA 3.92/4.00 (First Class, 2nd Position)"
+    result: "First Class, 2nd Position"
     thesis: "Information-theoretic analysis of collective motion: quantifying how local interactions integrate distributed sensory information in multi-agent systems"
   - degree: B.Sc. (Hons.) in Mathematics
     institution: Pabna University of Science and Technology, Bangladesh
     start: "2014"
     end: "2017"
-    result: "CGPA 3.73/4.00 (First Class, 2nd Position)"
+    result: "First Class, 2nd Position"
 
 skills:
   - group: Programming
