@@ -14,7 +14,7 @@ Write the section in Markdown. Tables work well, for example a calendar:
 
 | Lec # | Topics | Key dates |
 |---|---|---|
-| 1 | Matrices – introduction | |
+| 1 | [Matrices – introduction](https://www.youtube.com/watch?v=EABJBCvUV_w) | |
 | 2 | Matrix operations | Problem set 1 out |
 
 Link files you put in public/files/teaching/<course>/, e.g. [Problem set 1 (PDF)](/files/teaching/math-2103/ps1.pdf).
