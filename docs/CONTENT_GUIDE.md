@@ -71,6 +71,14 @@ Their card then appears on the team/group page, and "Member of: …" appears on 
 - **Funding:** files in `src/content/funding/` are shown **only when `verified: true`**. Fill in the official NUB programme name in `nub-research.md`; NST Fellowship is ready in `nst-fellowship.md` (set `verified: true` to show it). Link a funding source to an opportunity with `funding: [nst-fellowship]`.
 - Welcome text, application checklist and notes: `JOIN` in `src/data/lab.ts`. Application email: `LAB.contactEmail`. Each opportunity's email subject: its `subject:` field.
 
+### Course sites (MIT OpenCourseWare style)
+Each course has its own small site at `/teaching/<course>/` with a section menu (left column on laptops, tabs on phones):
+**Course Home · Syllabus · Calendar · Readings · Lecture Notes · Recitations · Assignments · Mathlets · Exams · Video Lectures**.
+A section appears only when it has content.
+- **Course Home** = the course file in `src/content/teaching/courses/<course>.md` (overview, topics, outcomes).
+- **Lecture Notes** = built automatically from the lecture files in `src/content/teaching/notes/<course>/` (table: lecture number, topic, PDF). Put PDFs in `public/files/teaching/<course>/` and set `pdf:` in each lecture file. Example: `notes/math-2103/lecture-01.md`.
+- **Every other section** = one Markdown file in `src/content/teaching/course-pages/<course>/<section>.md` — copy `templates/course-page.md`. Write it like a normal page: tables for the calendar, links to PDFs for assignments and exams, YouTube links (on their own line) for video lectures. Change the menu label with `title:` (e.g. "Problem Sets").
+
 ### Dummy entries (to replace or delete)
 These sample files still hold `[[PLACEHOLDER …]]` text (shown highlighted on the site). Replace the text with real details — or delete the file:
 - Past event with photos: `src/content/events/2026-11-15-placeholder-research-meeting.md` (placeholder pictures in `public/images/events/placeholder-research-meeting/`).

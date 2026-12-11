@@ -223,6 +223,20 @@ const courses = defineCollection({
   }),
 });
 
+/* ---------- course sections (MIT-style course sites): one file per section, src/content/teaching/course-pages/<course>/<section>.md ---------- */
+export const COURSE_SECTIONS = ['syllabus', 'calendar', 'readings', 'lecture-notes', 'recitations', 'assignments', 'mathlets', 'exams', 'video-lectures'] as const;
+const coursePages = defineCollection({
+  loader: from('teaching/course-pages'),
+  schema: z.object({
+    course: reference('courses'),
+    section: z.enum(COURSE_SECTIONS),
+    title: z.string().optional(), // menu label override, e.g. "Problem sets"
+    summary: z.string().optional(),
+    ...media,
+    ...common,
+  }),
+});
+
 const notes = defineCollection({
   loader: from('teaching/notes'),
   schema: z.object({
@@ -510,4 +524,5 @@ export const collections = {
   opportunities,
   funding,
   gallery,
+  'course-pages': coursePages,
 };

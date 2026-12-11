@@ -1,0 +1,65 @@
+---
+/** One course section (Syllabus, Calendar, Readings, Lecture Notes, …), MIT style. */
+import { lastUpdated } from '@/lib/updated';
+import { getCollection, render } from 'astro:content';
+import { existsSync, statSync } from 'node:fs';
+import CourseLayout from '@/layouts/CourseLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import Text from '@/components/ui/Text.astro';
+import { isPublished } from '@/lib/format';
+import { stripPlaceholders } from '@/lib/text';
+import { courseData, type SectionKey } from '@/lib/course';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses', isPublished);
+  const out = [];
+  for (const course of courses) {
+    const { nav } = await courseData(course);
+    for (const n of nav) if (n.key !== 'home') out.push({ params: { id: course.id, section: n.key }, props: { course, key: n.key as SectionKey } });
+  }
+  return out;
+}
+const { course, key } = Astro.props;
+const { nav, notes, page } = await courseData(course);
+const p = page(key);
+const Content = p ? (await render(p)).Content : null;
+const size = (f?: string) => {
+  if (!f || !existsSync(`public${f}`)) return '';
+  const kb = statSync(`public${f}`).size / 1024;
+  return kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} kB`;
+};
+---
+<CourseLayout course={course} nav={nav} current={key} description={p?.data.summary ? stripPlaceholders(p.data.summary) : stripPlaceholders(course.data.summary)} updated={p ? lastUpdated(p.filePath) : undefined}>
+  {p?.data.summary && <p class="mb-8 max-w-2xl text-lg text-ink/85"><Text value={p.data.summary} /></p>}
+  {Content && (
+    <article class="prose-academic max-w-(--container-prose) [--tw-prose-links:var(--tone)] [&_table]:text-[0.95rem]">
+      <Content components={mdxComponents} />
+      <MediaBlock videos={p!.data.videos} gallery={p!.data.gallery} />
+    </article>
+  )}
+  {key === 'lecture-notes' && notes.length > 0 && (
+    <div class:list={['overflow-x-auto rounded-xl border border-rule bg-surface', Content && 'mt-10']}>
+      <table class="w-full text-left text-[0.95rem]">
+        <caption class="sr-only">Lecture notes for {course.data.title}</caption>
+        <thead class="border-b border-rule bg-tone-soft/50 text-xs uppercase tracking-[0.08em] text-muted">
+          <tr><th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">Lec #</th><th scope="col" class="px-4 py-3 font-medium">Topics</th><th scope="col" class="px-4 py-3 font-medium">Slides</th></tr>
+        </thead>
+        <tbody class="divide-y divide-rule">
+          {notes.map((n) => (
+            <tr class="align-top">
+              <td class="whitespace-nowrap px-4 py-4 tabular-nums text-muted">{n.data.lecture ?? '—'}</td>
+              <td class="px-4 py-4">
+                <a href={`/teaching/notes/${n.id}/`} class="font-serif text-[1.08rem] text-ink no-underline hover:text-tone"><Text value={n.data.title} /></a>
+                {n.data.summary && <p class="mt-1 text-sm text-muted"><Text value={n.data.summary} /></p>}
+              </td>
+              <td class="whitespace-nowrap px-4 py-4">
+                {n.data.pdf ? <a href={n.data.pdf} class="inline-flex items-center gap-1.5 py-1 font-medium text-tone no-underline hover:underline">PDF <span class="text-xs font-normal text-muted">{size(n.data.pdf)}</span><span class="sr-only">, lecture {n.data.lecture} slides</span></a> : <span class="text-muted">—</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</CourseLayout>

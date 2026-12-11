@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0] — 2026-12-12 · Course sites, MATH-2103, logo colours (not yet deployed)
+- **MIT-style course sites:** `/teaching/<course>/` with a section menu — Course Home, Syllabus, Calendar, Readings, Lecture Notes, Recitations, Assignments, Mathlets, Exams, Video Lectures (each shown only when it has content). New `course-pages` collection + `templates/course-page.md`; Lecture Notes is a table built from the course's lecture files with PDF links and file sizes.
+- **MATH-2103 Matrix, Vector and Coordinate Geometry** (Fall 2026, current) with 12 lecture PDFs (Lecture 9 = the v2 file; Lecture 8 = Lecture_8.pdf — Lecture_8_v2.pdf was a copy of Lecture 7 and was not used).
+- **Lab logo recoloured** in the site palette: deep navy tile (as the lab header and footer), teal sight sector, white/amber points from `pointInSector()`, coral observer; logo files regenerated.
+- **Phone menu:** name and Close button stay pinned at the top while the menu scrolls; the close button now says "Close".
+- Synced owner's GitHub edits (course statuses, new course file, Astro 7.5.1 upgrade). **Restored remark-math ^6 and rehype-katex ^7** — the downgrade to remark-math 3 / rehype-katex 1 stopped equations rendering.
+
 ## [1.2.2] — 2026-12-11 · Menu reorganised, lab logo in header (not yet deployed)
 - **Menu:** About ▾ (Biography, PhD Profile, CV (PDF)) · Research · Publications · Teaching ▾ · Mannaf Lab ▾ · News · Contact — 7 items, all visible from 1180 px; narrower screens move items into "More" automatically.
 - **Header logo:** the Mannaf Lab mark next to "Md. Abde Mannaf" (`LOGO.image` in src/data/settings.ts). On phones under 400 px the theme switch moves into the Menu ("Light / dark mode") so the header fits; under 360 px the mark is hidden.

@@ -8,7 +8,7 @@ const glyph = { sm: 'size-7', md: 'size-9', lg: 'size-12' }[size];
 const text = { sm: 'text-base', md: 'text-xl', lg: 'text-3xl' }[size];
 ---
 <span class:list={['inline-flex items-center gap-3', cls]}>
-  <span class:list={[glyph, 'shrink-0 [&>svg]:h-full [&>svg]:w-full']} set:html={labMarkSvg({ tile: inverse ? 'rgb(255 255 255 / 0.12)' : '#454ead' })} />
+  <span class:list={[glyph, 'shrink-0 [&>svg]:h-full [&>svg]:w-full']} set:html={labMarkSvg({ tile: inverse ? 'rgb(255 255 255 / 0.10)' : '#1c2141' })} />
   <span class="flex flex-col leading-tight">
     <span class:list={['font-serif font-medium tracking-tight', text, inverse ? 'text-white' : 'text-ink']}>{LAB.name}</span>
     {subtitle && <span class:list={['mt-0.5 text-xs', inverse ? 'text-white/75' : 'text-muted']}>{LAB.descriptor}</span>}

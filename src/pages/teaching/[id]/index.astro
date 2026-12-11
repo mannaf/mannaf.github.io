@@ -1,0 +1,57 @@
+---
+/** Course Home (MIT style): description, course facts and the list of learning resources. */
+import { lastUpdated } from '@/lib/updated';
+import { getCollection, render } from 'astro:content';
+import CourseLayout from '@/layouts/CourseLayout.astro';
+import MediaBlock from '@/components/media/MediaBlock.astro';
+import { mdxComponents } from '@/components/media';
+import Text from '@/components/ui/Text.astro';
+import { isPublished } from '@/lib/format';
+import { stripPlaceholders } from '@/lib/text';
+import { courseData } from '@/lib/course';
+import { getProfile } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses', isPublished);
+  const resources = await getCollection('resources', isPublished);
+  const groups = await getCollection('student-groups', isPublished);
+  return courses.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry, resources: resources.filter((r) => r.data.course?.id === entry.id), groups: groups.filter((g) => g.data.course?.id === entry.id) },
+  }));
+}
+const { entry, resources, groups } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const { nav, notes } = await courseData(entry);
+const { data: me } = await getProfile();
+const facts = [
+  ['Instructor', me.name], ['Course code', d.code], ['Term', d.term], ['Level', d.level],
+  ['Department', d.department], ['Institution', d.institution], ['Status', d.status === 'current' ? 'Currently teaching' : 'Previously taught'],
+].filter(([, v]) => v) as [string, string][];
+const sections = nav.filter((n) => n.key !== 'home');
+---
+<CourseLayout course={entry} nav={nav} current="home" description={stripPlaceholders(d.summary)} updated={lastUpdated(entry.filePath)}>
+  <p class="max-w-2xl text-lg text-ink/85"><Text value={d.summary} /></p>
+
+  <dl class="mt-8 grid gap-x-8 gap-y-4 rounded-xl border border-rule bg-surface p-6 text-sm sm:grid-cols-2 lg:grid-cols-3">
+    {facts.map(([k, v]) => <div><dt class="eyebrow mb-1">{k}</dt><dd class="text-ink">{v}</dd></div>)}
+  </dl>
+
+  {sections.length > 0 && (
+    <section class="mt-10" aria-labelledby="lr-h">
+      <h2 id="lr-h" class="eyebrow mb-3">Learning resources</h2>
+      <ul class="flex flex-wrap gap-2">
+        {sections.map((n) => <li><a href={n.href} class="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-3.5 py-1.5 text-sm text-ink no-underline transition hover:border-tone hover:text-tone">{n.label}{n.key === 'lecture-notes' && <span class="text-muted">· {notes.length}</span>}</a></li>)}
+      </ul>
+    </section>
+  )}
+
+  <article class="prose-academic mt-12 max-w-(--container-prose) [--tw-prose-links:var(--tone)]">
+    <Content components={mdxComponents} />
+    <MediaBlock videos={d.videos} gallery={d.gallery} />
+    {d.syllabus && <p><a href={d.syllabus}>Download the syllabus</a></p>}
+    {resources.length > 0 && (<><h2>Resources</h2><ul>{resources.map((r) => <li><a href={r.data.file ?? r.data.url} download={r.data.file ? '' : undefined}><Text value={r.data.title} /></a> — <Text value={r.data.summary} /></li>)}</ul></>)}
+    {groups.length > 0 && (<><h2>Student groups</h2><ul>{groups.map((g) => <li><a href={`/groups/${g.id}/`}><Text value={g.data.name} /></a></li>)}</ul></>)}
+  </article>
+</CourseLayout>

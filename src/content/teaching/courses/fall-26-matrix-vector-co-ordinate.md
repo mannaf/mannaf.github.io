@@ -3,7 +3,7 @@ title: Matrix Vector and Co ordinate Geometry
 code: MATH-2103               # optional
 institution: Northern University of Bangladesh
 department: Department of Computer Science and Engineering
-level: Undergraduate
+level: Undergraduate (Fall 26)
 status: current
 summary: "An introduction to matrices, vectors and coordinate geometry — developing algebraic and geometric methods to solve mathematical problems and understand applications in computer science and engineering."
 order: 1
