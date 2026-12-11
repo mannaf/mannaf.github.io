@@ -10,12 +10,9 @@ section: syllabus          # syllabus | calendar | readings | lecture-notes | re
 draft: false
 ---
 
-Write the section in Markdown. Tables work well, for example a calendar:
-
-| Lec # | Topics | Key dates |
-|---|---|---|
-| 1 | Matrices – introduction | |
-| 2 | Matrix operations | Problem set 1 out |
-
-Link files you put in public/files/teaching/<course>/, e.g. [Problem set 1 (PDF)](/files/teaching/math-2103/ps1.pdf).
-A YouTube link on its own line becomes a video player (useful for Video Lectures).
+<!--
+  DELETE THIS COMMENT and write the section below it in Markdown.
+  - Tables:  | Lec # | Topics | Key dates |   (see docs/CONTENT_GUIDE.md, "Course sites")
+  - Files:   put PDFs in public/files/teaching/math-2103/ and link them as [Problem set 1 (PDF)](/files/teaching/math-2103/ps1.pdf)
+  - Videos:  a YouTube link on its own line becomes a video player.
+-->

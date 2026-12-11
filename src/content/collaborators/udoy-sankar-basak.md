@@ -1,5 +1,6 @@
 ---
 name: "Udoy Sankar Basak, PhD"
+photo: /images/collaborators/udoy-sankar-basak.webp
 coauthorName: "Udoy Sankar Basak"
 designation: "Associate Professor"
 department: "Department of Mathematics"

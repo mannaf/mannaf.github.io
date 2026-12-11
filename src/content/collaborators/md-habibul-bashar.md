@@ -1,5 +1,6 @@
 ---
 name: "Md. Habibul Bashar"
+photo: /images/collaborators/md-habibul-bashar.webp
 coauthorName: "Md Habibul Bashar"
 designation: "Assistant Professor"
 institution: "Stamford University Bangladesh"

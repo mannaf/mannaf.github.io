@@ -5,25 +5,29 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Card from '@/components/ui/Card.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import { byOrder, isPublished } from '@/lib/format';
+import { cardPeople } from '@/lib/people';
 
-const groups = (await getCollection('student-groups', isPublished)).sort(byOrder);
+const groups = (await getCollection('student-groups', isPublished)).sort((a, b) => Number(/^project/i.test(a.data.name)) - Number(/^project/i.test(b.data.name)) || a.data.name.localeCompare(b.data.name, undefined, { numeric: true }) || byOrder(a, b));
 const active = groups.filter((g) => g.data.status === 'active');
 const past = groups.filter((g) => g.data.status === 'past');
-const eyebrow = (g: (typeof groups)[number]) => [g.data.subject, g.data.session].filter(Boolean).join(' · ') || 'Student group';
+const sem = (s?: string) => (s && /^\w+$/.test(s) && /\d/.test(s) ? `Semester ${s}` : s);
+const eyebrow = (g: (typeof groups)[number]) => [/thesis/i.test(g.data.purpose ?? g.data.name) ? 'Thesis' : /project/i.test(g.data.purpose ?? g.data.name) ? 'Project' : 'Student group', sem(g.data.session)].filter(Boolean).join(' · ');
+const members = new Map(await Promise.all(groups.map(async (g) => [g.id, await cardPeople(g.data.people)] as const)));
+const card = (g: (typeof groups)[number]) => ({ people: members.get(g.id) ?? [], meta: [members.get(g.id)?.length ? `${members.get(g.id)!.length} members` : undefined] });
 ---
-<LabLayout title="Student Groups" intro="Course-based and study groups where students learn together, work on projects and share resources.">
+<LabLayout title="Student Groups" intro="Undergraduate thesis and project groups supervised in the lab — who is in each group and what they are working on.">
   {groups.length === 0 ? <EmptyState what="student groups" /> : (
     <>
       {active.length > 0 && (
         <section aria-labelledby="active-h">
           <SectionHeader number="01" label="Active" title="Active groups" id="active-h" />
-          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{active.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={eyebrow(g)} title={g.data.name} summary={g.data.summary} cover={g.data.cover} coverAlt={g.data.coverAlt} />)}</div>
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{active.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={eyebrow(g)} title={g.data.name} summary={g.data.projects[0]?.title ?? g.data.summary} cover={g.data.cover} coverAlt={g.data.coverAlt} {...card(g)} />)}</div>
         </section>
       )}
       {past.length > 0 && (
         <section class="mt-16" aria-labelledby="past-h">
           <SectionHeader number="02" label="Archive" title="Past groups" id="past-h" />
-          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{past.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={eyebrow(g)} title={g.data.name} summary={g.data.summary} />)}</div>
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{past.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={eyebrow(g)} title={g.data.name} summary={g.data.projects[0]?.title ?? g.data.summary} {...card(g)} />)}</div>
         </section>
       )}
     </>

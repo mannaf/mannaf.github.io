@@ -1,5 +1,6 @@
 ---
 name: "Md. Ekramul Islam, PhD"
+photo: /images/collaborators/md-ekramul-islam.webp
 coauthorName: "Md Ekramul Islam"
 designation: "Associate Professor"
 department: "Department of Mathematics"

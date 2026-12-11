@@ -5,10 +5,13 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Card from '@/components/ui/Card.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import { byOrder, isPublished } from '@/lib/format';
+import { cardPeople } from '@/lib/people';
 
 const teams = (await getCollection('teams', isPublished)).sort(byOrder);
 const active = teams.filter((t) => t.data.status === 'active');
 const past = teams.filter((t) => t.data.status === 'past');
+const members = new Map(await Promise.all(teams.map(async (t) => [t.id, await cardPeople(t.data.people)] as const)));
+const card = (t: (typeof teams)[number]) => { const m = members.get(t.id) ?? []; const n = m.length + t.data.members.length; return { people: m, meta: [n ? `${n} members` : undefined, t.data.projects?.length ? `${t.data.projects.length} projects` : undefined] }; };
 ---
 <LabLayout title="Research Teams" intro="Collaborative research teams that bring students and researchers together around shared mathematical questions.">
   {teams.length === 0 ? <EmptyState what="research teams" /> : (
@@ -17,7 +20,7 @@ const past = teams.filter((t) => t.data.status === 'past');
         <section aria-labelledby="active-h">
           <SectionHeader number="01" label="Active" title="Active teams" id="active-h" />
           <div class="grid gap-6 md:grid-cols-2">
-            {active.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow={t.data.area} title={t.data.name} summary={t.data.summary} cover={t.data.cover} coverAlt={t.data.coverAlt} />)}
+            {active.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow={t.data.area} title={t.data.name} summary={t.data.summary} cover={t.data.cover} coverAlt={t.data.coverAlt} {...card(t)} />)}
           </div>
         </section>
       )}
@@ -25,7 +28,7 @@ const past = teams.filter((t) => t.data.status === 'past');
         <section class="mt-16" aria-labelledby="past-h">
           <SectionHeader number="02" label="Archive" title="Past teams" id="past-h" />
           <div class="grid gap-6 md:grid-cols-2">
-            {past.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow={t.data.area} title={t.data.name} summary={t.data.summary} />)}
+            {past.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow={t.data.area} title={t.data.name} summary={t.data.summary} {...card(t)} />)}
           </div>
         </section>
       )}

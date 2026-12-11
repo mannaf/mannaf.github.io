@@ -34,9 +34,7 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
         <p class="eyebrow mb-4">{inst}</p>
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {list!.map((c) => (
-            <Card href={`/teaching/${c.id}/`} eyebrow={[c.data.code, c.data.level, c.data.term].filter(Boolean).join(' · ')} title={c.data.title} summary={c.data.summary}>
-              {noteCount(c.id) > 0 && <p class="mt-4 text-xs font-medium text-accent">{noteCount(c.id)} lecture notes</p>}
-            </Card>
+            <Card href={`/teaching/${c.id}/`} eyebrow={[c.data.code, c.data.level, c.data.term].filter(Boolean).join(' · ')} title={c.data.title} summary={c.data.summary} meta={[noteCount(c.id) > 0 ? `${noteCount(c.id)} lecture notes` : undefined]} cta="Course" />
           ))}
         </div>
       </div>

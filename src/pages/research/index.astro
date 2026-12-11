@@ -27,7 +27,7 @@ const statusLabel = { ongoing: 'Ongoing', completed: 'Completed', planned: 'Plan
     {projects.length === 0 ? <EmptyState what="research projects" /> : (
       <div class="grid gap-6 md:grid-cols-2">
         {projects.map((r) => (
-          <Card href={`/research/${r.id}/`} eyebrow={`${statusLabel[r.data.status]}${r.data.publications.length ? ` · ${r.data.publications.length} publication${r.data.publications.length === 1 ? "" : "s"}` : ''}`}
+          <Card href={`/research/${r.id}/`} eyebrow={statusLabel[r.data.status]} meta={[r.data.publications.length ? `${r.data.publications.length} publication${r.data.publications.length === 1 ? '' : 's'}` : undefined, r.data.lab ? 'Mannaf Lab' : undefined]}
             title={r.data.title} summary={r.data.summary} cover={r.data.cover} coverAlt={r.data.coverAlt}>
             <ul class="mt-5 flex flex-wrap gap-2">{r.data.themes.map((t) => <li><Tag auto={t}>{t}</Tag></li>)}</ul>
           </Card>

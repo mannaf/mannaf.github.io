@@ -1,19 +1,50 @@
 ---
 import Text from './Text.astro';
 import type { Tone } from '@/lib/tone';
-/** Content card: optional cover image, eyebrow, title, summary. The whole card is clickable. */
-interface Props { href: string; title: string; eyebrow?: string; summary?: string; cover?: string; coverAlt?: string; tone?: Tone }
-const { href, title, eyebrow, summary, cover, coverAlt = '', tone } = Astro.props;
+import { initials } from '@/lib/people';
+/**
+ * Content card used across the site (research, courses, teams, groups, books…).
+ * Colour bar · eyebrow · serif title · summary (max 3 lines) · optional slot (tags) · footer with people, facts and "View →".
+ * The whole card is clickable.
+ */
+export type CardPerson = { name: string; photo?: string };
+interface Props {
+  href: string; title: string; eyebrow?: string; summary?: string; cover?: string; coverAlt?: string; tone?: Tone;
+  /** Short facts for the footer, e.g. ['3 members', 'Fall 2025']. Empty values are skipped. */
+  meta?: (string | false | null | undefined)[];
+  /** Up to 4 member photos (or initials) shown in the footer. */
+  people?: CardPerson[];
+  cta?: string;
+}
+const { href, title, eyebrow, summary, cover, coverAlt = '', tone, meta = [], people = [], cta = 'View' } = Astro.props;
+const facts = meta.filter(Boolean) as string[];
+const shown = people.slice(0, 4);
+const plain = (s: string) => s.replace(/\[\[PLACEHOLDER:?\s*([^\]]*)\]\]/g, '$1');
 ---
-<article class:list={['group relative flex flex-col overflow-hidden rounded-md border border-rule bg-surface transition duration-200 hover:-translate-y-0.5 hover:border-tone/50 hover:shadow-[0_10px_28px_-14px_rgb(0_0_0/0.22)]', tone && `tone-${tone}`]}>
-  <span class="block h-1 w-full bg-tone" aria-hidden="true"></span>
-  {cover && <img src={cover} alt={coverAlt} loading="lazy" decoding="async" class="aspect-[16/9] w-full object-cover dark:brightness-[.82]" />}
+<article class:list={['group relative flex flex-col overflow-hidden rounded-xl border border-rule bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-tone/50 hover:shadow-[0_16px_32px_-18px_rgb(0_0_0/0.3)]', tone && `tone-${tone}`]}>
+  <span class="block h-[3px] w-full bg-tone" aria-hidden="true"></span>
+  {cover && <img src={cover} alt={coverAlt} loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b border-rule object-cover dark:brightness-[.82]" />}
   <div class="flex flex-1 flex-col p-5 sm:p-6">
-    {eyebrow && <p class="eyebrow mb-3 !text-tone"><Text value={eyebrow} /></p>}
-    <h3 class="font-serif text-xl font-medium leading-snug">
+    {eyebrow && <p class="eyebrow mb-3 flex items-center gap-2 !text-tone"><span class="inline-block size-1.5 shrink-0 rounded-full bg-tone" aria-hidden="true"></span><span><Text value={eyebrow} /></span></p>}
+    <h3 class="font-serif text-xl font-medium leading-snug text-ink">
       <a href={href} class="link-quiet after:absolute after:inset-0"><Text value={title} /></a>
     </h3>
-    {summary && <p class="mt-2 text-[0.95rem] text-muted sm:mt-3"><Text value={summary} /></p>}
+    {summary && <p class="mt-2 line-clamp-3 text-[0.95rem] leading-relaxed text-muted sm:mt-3"><Text value={summary} /></p>}
     <slot />
+    <div class="mt-auto flex items-center justify-between gap-3 pt-5">
+      <div class="flex min-w-0 items-center gap-3">
+        {shown.length > 0 && (
+          <ul class="flex shrink-0 -space-x-2" aria-hidden="true">
+            {shown.map((p) => (
+              <li class="grid size-8 place-items-center overflow-hidden rounded-full bg-tone-soft text-[0.65rem] font-semibold text-tone ring-2 ring-surface">
+                {p.photo ? <img src={p.photo} alt="" loading="lazy" class="size-full object-cover" /> : initials(plain(p.name))}
+              </li>
+            ))}
+          </ul>
+        )}
+        {facts.length > 0 && <p class="truncate text-xs text-muted">{facts.join(' · ')}</p>}
+      </div>
+      <span class="shrink-0 text-sm font-medium text-tone transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">{cta} →</span>
+    </div>
   </div>
 </article>

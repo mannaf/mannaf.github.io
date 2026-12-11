@@ -1,4 +1,5 @@
 ---
+import { cardPeople, groupOrder } from '@/lib/people';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import { personSchema, websiteSchema } from '@/lib/schema';
 /** Home: identity first, then short sections that each link to a full page. Empty sections hide automatically. */
@@ -31,7 +32,7 @@ const selected = allPubs.filter((x) => x.data.featured).sort((a, b) => b.data.ye
 const courses = (await getCollection('courses', (e) => isPublished(e) && e.data.status === 'current')).sort(byOrder);
 const coursesByInstitution = Object.entries(Object.groupBy(courses, (c) => c.data.institution));
 const teams = (await getCollection('teams', isPublished)).sort(byOrder).slice(0, HOME.teams);
-const groups = (await getCollection('student-groups', isPublished)).sort(byOrder).slice(0, HOME.groups);
+const groups = (await getCollection('student-groups', isPublished)).sort(groupOrder).slice(0, HOME.groups);
 const books = (await getCollection('books', isPublished)).sort(byOrder).slice(0, HOME.books);
 const resourceCount = (await getCollection('resources', isPublished)).length;
 const news = (await getCollection('news', isPublished)).sort((a, b) => +b.data.date - +a.data.date).slice(0, HOME.news);
@@ -159,8 +160,8 @@ const num = () => String(++n).padStart(2, '0');
     <section class="tone-green container-page py-14 sm:py-20" aria-labelledby="mentoring-h">
       <SectionHeader tone="indigo" number={num()} label="Mannaf Lab" title="Research group and mentoring" id="mentoring-h" href="/lab/" linkText="Visit Mannaf Lab" />
       <div class="grid gap-6 md:grid-cols-2">
-        {teams.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} />)}
-        {groups.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow="Student group" title={g.data.name} summary={g.data.summary} />)}
+        {teams.map(async (t) => { const m = await cardPeople(t.data.people); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length + t.data.members.length ? `${m.length + t.data.members.length} members` : undefined]} />; })}
+        {groups.map(async (g) => { const m = await cardPeople(g.data.people); return <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={/project/i.test(g.data.name) ? 'Project group' : 'Thesis group'} title={g.data.name} summary={g.data.projects[0]?.title ?? g.data.summary} people={m} meta={[m.length ? `${m.length} members` : undefined]} />; })}
       </div>
       <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
         <a href="/teams/" class="link-underline inline-block py-1">All research teams →</a>

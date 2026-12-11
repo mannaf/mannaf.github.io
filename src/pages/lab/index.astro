@@ -1,4 +1,5 @@
 ---
+import { cardPeople, groupOrder } from '@/lib/people';
 import { getCollection, getEntry, render } from 'astro:content';
 import LabLayout from '@/layouts/LabLayout.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
@@ -28,7 +29,7 @@ const current = people.filter((p) => p.data.status === 'current');
 const alumniCount = people.length - current.length;
 const research = (await getCollection('research', (e) => isPublished(e) && e.data.lab)).sort(byOrder);
 const teams = (await getCollection('teams', isPublished)).sort(byOrder);
-const groups = (await getCollection('student-groups', isPublished)).sort(byOrder);
+const groups = (await getCollection('student-groups', isPublished)).sort(groupOrder);
 const collabs = (await collaboratorInfo()).slice(0, 6);
 let n = 0; const num = () => String(++n).padStart(2, '0');
 ---
@@ -98,8 +99,8 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
     <section class="mt-20" aria-labelledby="act-h">
       <SectionHeader number={num()} label="Activities" title="Research teams and student groups" id="act-h" />
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {teams.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} />)}
-        {groups.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow="Student group" title={g.data.name} summary={g.data.summary} />)}
+        {teams.map(async (t) => { const m = await cardPeople(t.data.people); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length + t.data.members.length ? `${m.length + t.data.members.length} members` : undefined]} />; })}
+        {groups.map(async (g) => { const m = await cardPeople(g.data.people); return <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={/project/i.test(g.data.name) ? 'Project group' : 'Thesis group'} title={g.data.name} summary={g.data.projects[0]?.title ?? g.data.summary} people={m} meta={[m.length ? `${m.length} members` : undefined]} />; })}
       </div>
     </section>
   )}

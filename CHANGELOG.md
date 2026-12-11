@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1] — 2026-12-12 · Cards, collaborator photos, People filter (not yet deployed)
+- **One card design everywhere** (research, courses, teams, student groups, books, lab overview): colour bar, eyebrow with dot, serif title, summary limited to 3 lines, footer with member photos, facts and "View →". Student-group cards show Thesis/Project + semester, the thesis title and the members' photos; team cards show members; research cards show publications.
+- **Collaborator cards** redesigned (large photo, designation in colour, affiliation, interest tags, joint papers, links, "Profile →"); **photos added** for Udoy Sankar Basak, Md. Habibul Bashar and Md. Ekramul Islam.
+- **People filter fixed:** choosing a group no longer hides the other filter buttons (they shared a marker with the group sections). New options: Undergraduate Researchers and Alumni; the principal investigator always stays visible.
+- Thesis groups listed before project groups everywhere.
+- MATH-2103 Video Lectures page tidied (owner's Lecture 1 video kept); course-page template no longer contains example text that can end up on the site.
+
 ## [1.3.0] — 2026-12-12 · Course sites, MATH-2103, logo colours (not yet deployed)
 - **MIT-style course sites:** `/teaching/<course>/` with a section menu — Course Home, Syllabus, Calendar, Readings, Lecture Notes, Recitations, Assignments, Mathlets, Exams, Video Lectures (each shown only when it has content). New `course-pages` collection + `templates/course-page.md`; Lecture Notes is a table built from the course's lecture files with PDF links and file sizes.
 - **MATH-2103 Matrix, Vector and Coordinate Geometry** (Fall 2026, current) with 12 lecture PDFs (Lecture 9 = the v2 file; Lecture 8 = Lecture_8.pdf — Lecture_8_v2.pdf was a copy of Lecture 7 and was not used).

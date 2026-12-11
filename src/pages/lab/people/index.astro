@@ -35,15 +35,18 @@ const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD && groups.length > 1;
   <PICard />
 
   {useFilter && (
-    <div class="mt-12 flex flex-wrap items-center gap-2" role="group" aria-label="Show one group" data-people-filter>
+    <div class="mt-12 flex flex-wrap items-center gap-2" role="group" aria-label="Filter people" data-people-filter>
       <span class="eyebrow mr-2">Show</span>
-      <button type="button" data-block="" aria-pressed="true" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">Everyone</button>
-      {groups.filter((g) => people.some((p) => g.data.people.some((r) => r.id.id === p.id))).map((g) => <button type="button" data-block={g.id} aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">{g.data.name}</button>)}
+      <button type="button" data-sel="" aria-pressed="true" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">Everyone</button>
+      {current.map(({ c }) => <button type="button" data-sel={`cat:${c}`} aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">{PEOPLE_CATEGORIES[c].label}</button>)}
+      {alumni.length > 0 && <button type="button" data-sel="alumni" aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">Alumni</button>}
+      <span class="mx-1 hidden h-5 w-px bg-rule sm:inline-block" aria-hidden="true"></span>
+      {groups.filter((g) => people.some((p) => g.data.people.some((r) => r.id.id === p.id))).map((g) => <button type="button" data-sel={`group:${g.id}`} aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">{g.data.name}</button>)}
     </div>
   )}
 
   {current.length > 0 && (
-    <section class="mt-16" aria-labelledby="cur-h" data-people-section>
+    <section class="mt-16" aria-labelledby="cur-h" data-people-section="current">
       <SectionHeader number="01" label="Current members" title="Current members" id="cur-h" />
       {current.map(({ c, list }) => (
         <div class="mb-14" data-group={c}>
@@ -68,7 +71,7 @@ const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD && groups.length > 1;
   )}
 
   {alumni.length > 0 && (
-    <section class="mt-16" aria-labelledby="alu-h" data-people-section>
+    <section class="mt-16" aria-labelledby="alu-h" data-people-section="alumni">
       <SectionHeader number={current.length > 0 ? '02' : '01'} label="Alumni" title="Alumni" id="alu-h" />
       {alumni.map(({ c, list }) => (
         <div class="mb-12" data-group={c}>
@@ -81,15 +84,20 @@ const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD && groups.length > 1;
 </LabLayout>
 
 <script>
+  // Filter: Everyone · a category (e.g. Undergraduate) · Alumni · one thesis/project group. The principal investigator always stays.
   const bar = document.querySelector<HTMLElement>('[data-people-filter]');
   if (bar) {
-    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button[data-sel]')];
+    const cur = document.querySelector<HTMLElement>('[data-people-section="current"]');
+    const alu = document.querySelector<HTMLElement>('[data-people-section="alumni"]');
     buttons.forEach((b) => b.addEventListener('click', () => {
-      const id = b.dataset.block ?? '';
+      const sel = b.dataset.sel ?? '';
+      const [kind, val] = sel.split(':');
       buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      document.querySelectorAll<HTMLElement>('main [data-block]').forEach((g) => (g.hidden = !!id && g.dataset.block !== id));
-      document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = !g.querySelector('[data-block]:not([hidden])') && !!id));
-      document.querySelectorAll<HTMLElement>('[data-people-section]').forEach((s) => (s.hidden = !s.querySelector('[data-group]:not([hidden])')));
+      if (cur) cur.hidden = sel === 'alumni';
+      if (alu) alu.hidden = !!sel && sel !== 'alumni';
+      cur?.querySelectorAll<HTMLElement>('[data-block]').forEach((el) => (el.hidden = kind === 'group' && el.dataset.block !== val));
+      cur?.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = (kind === 'cat' && g.dataset.group !== val) || !g.querySelector('[data-block]:not([hidden])')));
     }));
   }
 </script>
