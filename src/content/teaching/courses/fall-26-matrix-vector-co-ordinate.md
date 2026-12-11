@@ -1,6 +1,6 @@
 ---
 title: Matrix Vector and Co ordinate Geometry
-code: "MATH-2103"               # optional
+code: MATH-2103               # optional
 institution: Northern University of Bangladesh
 department: Department of Computer Science and Engineering
 level: Undergraduate
