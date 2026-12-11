@@ -85,8 +85,10 @@ These sample files still hold `[[PLACEHOLDER …]]` text (shown highlighted on t
 ### Hidden for now
 - **International Maritime Academy:** the Visiting Lecturer position is commented out in `src/content/profile/profile.md` (remove the `# ` to show it), and the two courses there (`engineering-mathematics.md`, `applied-mathematics.md`) have `draft: true`.
 
-### Students and privacy
-Lab members are listed by **name only**. Phone numbers and e-mail addresses are never stored in the website files. Student IDs are kept in `private/roll-numbers.yaml`, which Git ignores, so they are never uploaded or published. If a student asks to be removed, set `consent.profile: false` in their file (or delete it).
+### Students: details and show/hide
+Each student's file (`src/content/people/<name>.md`) can hold name, photo, programme, student ID (`studentId`), `semester`, `thesisStart`, `email`, `phone`, thesis title and supervisor. **Everything that is filled in is shown**, except fields listed in `hide:` — for example `hide: [phone, email]` hides the phone number and e-mail on the website. Hideable: photo, studentId, email, phone, programme, institution, session, semester, thesisStart, period, title, supervisor, interests, link, memberOf. To hide the whole person, set `visibility: hidden`.
+
+E-mails and phone numbers are clickable for visitors but disguised in the page code so spam robots can't harvest them. **Remember: the GitHub repository is public**, so anything written in these files can be read on github.com even when it is hidden on the website. To remove a detail completely, delete its line.
 
 ### Gallery and Lab life — photos
 Photos come from two places, and both feed the **Gallery** (`/lab/gallery/`) and the **Lab life** strip on `/lab/`:

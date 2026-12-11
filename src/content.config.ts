@@ -238,6 +238,7 @@ const notes = defineCollection({
 });
 
 /* ---------- lab people (one file per person; see docs/CONTENT_GUIDE.md) ---------- */
+export const PERSON_FIELDS = ['photo', 'studentId', 'email', 'phone', 'programme', 'institution', 'session', 'semester', 'thesisStart', 'period', 'title', 'supervisor', 'interests', 'link', 'memberOf'] as const;
 const people = defineCollection({
   loader: from('people'),
   schema: z
@@ -268,6 +269,15 @@ const people = defineCollection({
         .optional(),
       // Roll numbers belong in private/roll-numbers.yaml (never uploaded). Only allowed here with explicit consent.
       rollNumber: z.string().optional(),
+      // Student details (owner's decision, Dec 2026: shown publicly with the students' agreement).
+      // NOTE: this repository is public — anything written here can be read on GitHub even if hidden on the site.
+      studentId: z.string().optional(),
+      semester: z.string().optional(), // e.g. "7A", "10th", "Fall 2025"
+      thesisStart: z.string().optional(), // e.g. "20 September 2025"
+      email: z.email().optional(),
+      phone: z.string().optional(),
+      /** Fields to hide on the website, e.g. hide: [phone, email]. Everything else that is filled in is shown. */
+      hide: z.array(z.enum(PERSON_FIELDS)).default([]),
       order: z.number().default(100),
     })
     .strict()

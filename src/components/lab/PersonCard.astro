@@ -1,5 +1,5 @@
 ---
-/** One lab member. Shows only fields that exist; photo only with consent; never roll numbers. */
+/** One lab member. Shows only fields that exist and are not listed in the person's `hide:`; photo only with consent. */
 import type { Person, Membership } from '@/lib/people';
 import Avatar from './Avatar.astro';
 import Tag from '@/components/ui/Tag.astro';
@@ -8,12 +8,19 @@ import { PEOPLE_CATEGORIES } from '@/data/lab';
 interface Props { person: Person; memberships?: Membership[]; role?: string; compact?: boolean; showCategory?: boolean }
 const { person, memberships = [], role, compact = false, showCategory = false } = Astro.props;
 const d = person.data;
-const photo = d.consent.photo ? d.photo : undefined;
-const titleLabel = { postdoc: 'Research topic', phd: 'Thesis', msc: 'Thesis', undergraduate: 'Project' }[d.category];
-const period = d.period ? `${d.period.start} – ${d.period.end ?? (d.status === 'current' ? 'present' : '')}` : undefined;
-const line2 = [d.position, d.programme].filter(Boolean).join(' · ');
-const line3 = [d.institution, d.session && `Session ${d.session}`].filter(Boolean).join(' · ');
-const sup = [d.supervisor && `Supervisor: ${d.supervisor}`, d.coSupervisor && `Co-supervisor: ${d.coSupervisor}`].filter(Boolean).join(' · ');
+const show = (f: (typeof d.hide)[number]) => !d.hide.includes(f);
+const photo = d.consent.photo && show('photo') ? d.photo : undefined;
+// e-mail and phone are written reversed into data attributes and put back together in the browser,
+// so people can read and click them but address-harvesting robots that read the raw HTML can't.
+const rev = (v: string) => [...v].reverse().join('');
+const email = d.email && show('email') ? rev(d.email) : undefined;
+const phone = d.phone && show('phone') ? rev(d.phone.replace(/\s+/g, '')) : undefined;
+const facts = [d.studentId && show('studentId') && `ID ${d.studentId}`, d.semester && show('semester') && `Semester ${d.semester}`, d.thesisStart && show('thesisStart') && `Started ${d.thesisStart}`].filter(Boolean).join(' · ');
+const titleLabel = d.category === 'undergraduate' && memberships.some((m) => /thesis/i.test(m.name)) ? 'Thesis' : { postdoc: 'Research topic', phd: 'Thesis', msc: 'Thesis', undergraduate: 'Project' }[d.category];
+const period = d.period && show('period') ? `${d.period.start} – ${d.period.end ?? (d.status === 'current' ? 'present' : '')}` : undefined;
+const line2 = [d.position, show('programme') && d.programme].filter(Boolean).join(' · ');
+const line3 = [show('institution') && d.institution, show('session') && d.session && `Session ${d.session}`].filter(Boolean).join(' · ');
+const sup = [show('supervisor') && d.supervisor && `Supervisor: ${d.supervisor}`, d.coSupervisor && `Co-supervisor: ${d.coSupervisor}`].filter(Boolean).join(' · ');
 const alumniNow = d.alumni && [d.alumni.currentPosition, d.alumni.currentInstitution].filter(Boolean).join(', ');
 ---
 <article class="flex h-full flex-col rounded-lg border border-rule bg-surface p-5 transition hover:border-tone/50" data-person data-category={d.category}>
@@ -21,18 +28,25 @@ const alumniNow = d.alumni && [d.alumni.currentPosition, d.alumni.currentInstitu
     <Avatar name={d.name} photo={photo} size={compact ? 'sm' : 'md'} />
     <div class="min-w-0">
       <h3 class="font-serif text-lg font-medium leading-snug text-ink">
-        {d.link ? <a href={d.link} target="_blank" rel="noopener" class="link-quiet"><Text value={d.name} /><span class="sr-only"> (profile, opens in a new tab)</span></a> : <Text value={d.name} />}
+        {d.link && show('link') ? <a href={d.link} target="_blank" rel="noopener" class="link-quiet"><Text value={d.name} /><span class="sr-only"> (profile, opens in a new tab)</span></a> : <Text value={d.name} />}
       </h3>
       {role && <p class="text-sm font-medium text-tone">{role}</p>}
       {!role && showCategory && <p class="text-xs font-medium uppercase tracking-[0.06em] text-tone">{PEOPLE_CATEGORIES[d.category].label.replace(/s$/, '')}</p>}
       {line2 && <p class="mt-0.5 text-sm text-ink"><Text value={line2} /></p>}
       {line3 && <p class="text-sm text-muted"><Text value={line3} /></p>}
+      {facts && <p class="text-sm text-muted">{facts}</p>}
       {period && <p class="text-sm text-muted">{d.status === 'alumni' ? 'In the lab ' : 'Since '}<Text value={d.status === 'alumni' ? period : d.period!.start} /></p>}
     </div>
   </div>
   {!compact && (
     <div class="mt-4 space-y-2 text-sm">
-      {d.title && <p><span class="text-muted">{titleLabel}: </span><span class="font-serif text-[1.02rem] text-ink"><Text value={d.title} /></span></p>}
+      {(email || phone) && (
+        <p class="flex flex-wrap gap-x-4 gap-y-1" data-contact>
+          {email && <a data-m={email} class="link-underline inline-block py-1 text-tone">e-mail<noscript> (turn on JavaScript to see it)</noscript></a>}
+          {phone && <a data-p={phone} class="link-underline inline-block py-1 text-tone">phone</a>}
+        </p>
+      )}
+      {d.title && show('title') && <p><span class="text-muted">{titleLabel}: </span><span class="font-serif text-[1.02rem] text-ink"><Text value={d.title} /></span></p>}
       {sup && <p class="text-muted"><Text value={sup} /></p>}
       {d.rollNumber && d.consent.rollNumber && <p class="text-muted">Roll number: {d.rollNumber}</p>}
       {d.previousAffiliation && <p class="text-muted">Previously: <Text value={d.previousAffiliation} /></p>}
@@ -43,10 +57,15 @@ const alumniNow = d.alumni && [d.alumni.currentPosition, d.alumni.currentInstitu
           {alumniNow && (d.alumni?.currentLink ? <>Now: <a href={d.alumni.currentLink} target="_blank" rel="noopener" class="link-underline"><Text value={alumniNow} /></a></> : <>Now: <Text value={alumniNow} /></>)}
         </p>
       )}
-      {d.interests.length > 0 && <ul class="flex flex-wrap gap-1.5 pt-1">{d.interests.map((i) => <li><Tag auto={i}><Text value={i} /></Tag></li>)}</ul>}
+      {d.interests.length > 0 && show('interests') && <ul class="flex flex-wrap gap-1.5 pt-1">{d.interests.map((i) => <li><Tag auto={i}><Text value={i} /></Tag></li>)}</ul>}
     </div>
   )}
-  {memberships.length > 0 && (
+  {memberships.length > 0 && show('memberOf') && (
     <p class="mt-auto pt-4 text-xs text-muted">Member of: {memberships.map((m, i) => <>{i > 0 && ', '}<a href={m.href} class="link-underline text-tone">{m.name.replace(/\[\[PLACEHOLDER:?\s*([^\]]*)\]\]/g, '$1')}</a>{m.role && ` (${m.role})`}</>)}</p>
   )}
 </article>
+<script>
+  const r = (v: string) => [...v].reverse().join('');
+  document.querySelectorAll<HTMLAnchorElement>('[data-contact] a[data-m]').forEach((a) => { const v = r(a.dataset.m!); a.href = `mailto:${v}`; a.textContent = v; });
+  document.querySelectorAll<HTMLAnchorElement>('[data-contact] a[data-p]').forEach((a) => { const v = r(a.dataset.p!); a.href = `tel:${v.replace(/^0/, '+880')}`; a.textContent = v; });
+</script>

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0-content2] — 2026-12-11 · Student details (not yet deployed)
+- 15 B.Sc. students with full names, photos (face-centred crops), student IDs, semester, thesis start, e-mail and phone (owner's decision; all shown). Thesis Groups 01–04 and Project Group 01 with titles and descriptions; Thesis Group 04 is new.
+- New person fields `studentId`, `semester`, `thesisStart`, `email`, `phone`, and a per-person `hide: [...]` list to hide any field on the website.
+- E-mails and phone numbers are assembled in the browser (stored reversed in the HTML) so visitors can click them but spam harvesters can't read them; phone links dial +880.
+- Undergraduate cards say "Thesis" for thesis-group members, "Project" otherwise.
+- Verified: astro check clean; HTML valid; 4,197 internal links, 0 broken; axe 0 violations on lab and group pages (light/dark); no overflow on phones.
+
+## [1.2.0-content1.1] — 2026-12-10 · Footer (not yet deployed)
+- Removed "Site last updated … · Built with Astro · Hosted on GitHub Pages" from the footer (owner's request); the footer bottom line now shows only "© year Md. Abde Mannaf". The "Last updated" date on individual pages is unchanged.
+
 ## [1.2.0-content1] — 2026-12-10 · First batch of real content from the owner (not yet deployed)
 ### Added
 - **Publication 11:** Rana et al., "First-Principles Study … XGaO₂ (X = Rb and Cs) …", *Advanced Physics Research* 5(9), e70153 (2026), doi:10.1002/apxr.70153. Abstracts and keywords for all 11 papers.

@@ -1,14 +1,14 @@
 ---
 name: "Thesis Group 03"
 purpose: "Undergraduate thesis (B.Sc.), supervised by Md. Abde Mannaf"
-summary: "[[PLACEHOLDER: Thesis title and a one-line description]]"
+summary: "An undergraduate thesis working with information theory."
 status: active      # ongoing
-session: "9th semester"
+session: "10th semester"
 subject: "Computer Science and Engineering"
 people:
-  - id: nisha-singha
-  - id: abul-hasan-anik
-  - id: masuma-islam
+  - id: nisha-rani-singha
+  - id: masuma-islam-sadia
+  - id: abul-hasnat-aunik
 ---
 
-[[PLACEHOLDER: thesis topic, aims and progress]]
+An undergraduate thesis group working with **information theory**, started in January. [[PLACEHOLDER: thesis title, aims and progress]]

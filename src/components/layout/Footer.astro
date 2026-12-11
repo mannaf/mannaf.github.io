@@ -1,7 +1,6 @@
 ---
 import { footerGroups } from '@/data/navigation';
 import { getProfile, profileLinkLabels } from '@/lib/site';
-import { BUILD_DATE } from '@/lib/updated';
 const { data: p } = await getProfile();
 const links = Object.entries(p.links).filter(([, v]) => v) as [string, string][];
 const year = new Date().getFullYear();
@@ -30,8 +29,7 @@ const year = new Date().getFullYear();
       </ul>
     </div>
   </div>
-  <div class="container-page flex flex-col gap-2 border-t border-white/10 py-6 text-xs opacity-75 sm:flex-row sm:justify-between">
+  <div class="container-page border-t border-white/10 py-6 text-xs opacity-75">
     <p>© {year} {p.name}</p>
-    <p>Site last updated <time datetime={BUILD_DATE.toISOString()}>{BUILD_DATE.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' })}</time> · Built with Astro · Hosted on GitHub Pages</p>
   </div>
 </footer>
