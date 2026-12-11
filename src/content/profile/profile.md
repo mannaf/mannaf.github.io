@@ -58,7 +58,6 @@ positions:
     current: true
     duties:
       -Teaching Engineering Mathematics and Applied Mathematics, with an emphasis on mathematical applications in engineering and technical disciplines.
- 
   - title: Lecturer
     department: Department of Mathematics
     institution: European University of Bangladesh
