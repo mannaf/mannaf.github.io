@@ -47,7 +47,7 @@ const title = stripPlaceholders(d.name);
   {d.achievements.length > 0 && (<><h2>Achievements</h2><ul>{d.achievements.map((a) => <li><Text value={a} /></li>)}</ul></>)}
   {resources.length > 0 && (<><h2>Learning resources</h2><ul>{resources.map((r) => <li><a href={r.data.file ?? r.data.url}>{r.data.title}</a> — {r.data.summary}</li>)}</ul></>)}
   {(people.length > 0 || d.members.some((m) => m.public)) && (<><h2>Members</h2>
-    {people.length > 0 && <div class="not-prose grid gap-4 sm:grid-cols-2">{people.map(({ person, role }) => <PersonCard person={person} role={role} compact />)}</div>}
+    {people.length > 0 && <div class="not-prose grid gap-4 sm:grid-cols-2">{people.map(({ person, role }) => <PersonCard person={person} role={role} inGroup />)}</div>}
     {d.members.some((m) => m.public) && <div class="not-prose mt-4"><MemberList members={d.members} /></div>}</>)}
   <Fragment slot="aside">
     <dl class="space-y-4">

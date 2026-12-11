@@ -9,4 +9,4 @@ if (src.startsWith('/') && existsSync(`public${src}`)) {
   try { ({ width, height } = await sharp(`public${src}`).metadata()); } catch { /* unreadable image: no size hints */ }
 }
 ---
-<img src={src} alt={alt} width={width} height={height} class:list={['h-auto max-w-full', cls]} />
+<img src={src} alt={alt} width={width} height={height} class:list={['h-auto max-w-full dark:brightness-[.85]', cls]} />

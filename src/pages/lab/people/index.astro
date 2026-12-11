@@ -4,7 +4,10 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import PICard from '@/components/lab/PICard.astro';
 import PersonCard from '@/components/lab/PersonCard.astro';
 import { PEOPLE_CATEGORIES, PEOPLE_FILTER_THRESHOLD } from '@/data/lab';
-import { listedPeople, memberships, CATEGORY_ORDER } from '@/lib/people';
+import { listedPeople, memberships, CATEGORY_ORDER, type Person } from '@/lib/people';
+import { getCollection } from 'astro:content';
+import { isPublished } from '@/lib/format';
+import Text from '@/components/ui/Text.astro';
 
 const people = await listedPeople();
 const member = await memberships();
@@ -13,17 +16,29 @@ const by = (status: 'current' | 'alumni') =>
   shown.map((c) => ({ c, list: people.filter((p) => p.data.status === status && p.data.category === c) })).filter((g) => g.list.length > 0);
 const current = by('current');
 const alumni = by('alumni');
-const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD;
-const present = shown.filter((c) => people.some((p) => p.data.category === c));
+// Current members are shown in their thesis/project groups (group title once, then the members).
+const groups = (await getCollection('student-groups', isPublished)).sort((a, b) => Number(/^project/i.test(a.data.name)) - Number(/^project/i.test(b.data.name)) || a.data.name.localeCompare(b.data.name, undefined, { numeric: true })); // thesis groups first
+const blocks = (list: Person[]) => {
+  const out: { g?: (typeof groups)[number]; members: Person[] }[] = [];
+  const seen = new Set<string>();
+  for (const g of groups) {
+    const members = list.filter((p) => g.data.people.some((r) => r.id.id === p.id));
+    if (members.length) { out.push({ g, members }); members.forEach((m) => seen.add(m.id)); }
+  }
+  const rest = list.filter((p) => !seen.has(p.id));
+  if (rest.length) out.push({ members: rest });
+  return out;
+};
+const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD && groups.length > 1;
 ---
 <LabLayout title="People" intro="The principal investigator, current members and alumni.">
   <PICard />
 
   {useFilter && (
-    <div class="mt-12 flex flex-wrap items-center gap-2" role="group" aria-label="Filter people by category" data-people-filter>
+    <div class="mt-12 flex flex-wrap items-center gap-2" role="group" aria-label="Show one group" data-people-filter>
       <span class="eyebrow mr-2">Show</span>
-      <button type="button" data-cat="" aria-pressed="true" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">Everyone</button>
-      {present.map((c) => <button type="button" data-cat={c} aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">{PEOPLE_CATEGORIES[c].label}</button>)}
+      <button type="button" data-block="" aria-pressed="true" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">Everyone</button>
+      {groups.filter((g) => people.some((p) => g.data.people.some((r) => r.id.id === p.id))).map((g) => <button type="button" data-block={g.id} aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">{g.data.name}</button>)}
     </div>
   )}
 
@@ -31,9 +46,22 @@ const present = shown.filter((c) => people.some((p) => p.data.category === c));
     <section class="mt-16" aria-labelledby="cur-h" data-people-section>
       <SectionHeader number="01" label="Current members" title="Current members" id="cur-h" />
       {current.map(({ c, list }) => (
-        <div class="mb-12" data-group={c}>
-          <h3 class="mb-4 font-serif text-xl">{PEOPLE_CATEGORIES[c].label} <span class="font-sans text-sm text-muted">({list.length})</span></h3>
-          <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((p) => <PersonCard person={p} memberships={member.get(p.id)} />)}</div>
+        <div class="mb-14" data-group={c}>
+          <h3 class="mb-6 font-serif text-xl">{PEOPLE_CATEGORIES[c].label} <span class="font-sans text-sm text-muted">({list.length})</span></h3>
+          <div class="space-y-10">
+            {blocks(list).map(({ g, members }) => (
+              <div data-block={g?.id ?? 'other'}>
+                {g ? (
+                  <div class="mb-4 grid gap-x-8 gap-y-1 border-l-[3px] border-tone pl-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline">
+                    <h4 class="font-serif text-lg"><a href={`/groups/${g.id}/`} class="link-quiet">{g.data.name}</a></h4>
+                    <p class="text-sm text-muted md:text-right">{[g.data.session && (/^\d|semester/i.test(g.data.session) ? g.data.session.replace(/^(\w+)$/, 'Semester $1') : g.data.session), `${members.length} members`].filter(Boolean).join(' · ')}</p>
+                    <p class="text-[0.95rem] text-ink/85 md:col-span-2">{g.data.projects[0]?.title ? <span class="font-serif italic"><Text value={g.data.projects[0].title} /></span> : <Text value={g.data.summary} />}</p>
+                  </div>
+                ) : <h4 class="mb-4 font-serif text-lg">Other members</h4>}
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{members.map((p) => <PersonCard person={p} memberships={member.get(p.id)} inGroup={!!g} />)}</div>
+              </div>
+            ))}
+          </div>
         </div>
       ))}
     </section>
@@ -57,9 +85,10 @@ const present = shown.filter((c) => people.some((p) => p.data.category === c));
   if (bar) {
     const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
     buttons.forEach((b) => b.addEventListener('click', () => {
-      const cat = b.dataset.cat ?? '';
+      const id = b.dataset.block ?? '';
       buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = !!cat && g.dataset.group !== cat));
+      document.querySelectorAll<HTMLElement>('main [data-block]').forEach((g) => (g.hidden = !!id && g.dataset.block !== id));
+      document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = !g.querySelector('[data-block]:not([hidden])') && !!id));
       document.querySelectorAll<HTMLElement>('[data-people-section]').forEach((s) => (s.hidden = !s.querySelector('[data-group]:not([hidden])')));
     }));
   }

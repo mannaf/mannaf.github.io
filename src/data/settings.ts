@@ -10,7 +10,7 @@
  *   Optional `imageDark` is used in dark mode (e.g. a white version of the logo).
  */
 export const LOGO = {
-  image: '', // '' = text logo only
+  image: '/images/logo/mannaf-lab-mark.svg', // '' = text logo only
   imageDark: '', // optional dark-mode version
   showName: true, // show your name next to the image logo
   height: 32, // logo height in pixels in the header

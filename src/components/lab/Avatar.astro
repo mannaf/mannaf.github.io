@@ -1,9 +1,9 @@
 ---
 /** Photo when allowed, otherwise initials on a soft tinted disc. */
 import { initials } from '@/lib/people';
-interface Props { name: string; photo?: string; size?: 'sm' | 'md' | 'lg'; class?: string }
+interface Props { name: string; photo?: string; size?: 'sm' | 'md' | 'card' | 'lg'; class?: string }
 const { name, photo, size = 'md', class: cls = '' } = Astro.props;
-const dim = { sm: 'size-12 text-base', md: 'size-16 text-xl', lg: 'size-40 text-4xl' }[size];
+const dim = { sm: 'size-12 text-base', md: 'size-16 text-xl', card: 'size-20 text-2xl', lg: 'size-40 text-4xl' }[size];
 ---
 {photo
   ? <img src={photo} alt="" loading="lazy" decoding="async" class:list={[dim, 'shrink-0 rounded-full object-cover ring-2 ring-tone-soft', cls]} />

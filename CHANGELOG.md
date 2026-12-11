@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.2.2] — 2026-12-11 · Menu reorganised, lab logo in header (not yet deployed)
+- **Menu:** About ▾ (Biography, PhD Profile, CV (PDF)) · Research · Publications · Teaching ▾ · Mannaf Lab ▾ · News · Contact — 7 items, all visible from 1180 px; narrower screens move items into "More" automatically.
+- **Header logo:** the Mannaf Lab mark next to "Md. Abde Mannaf" (`LOGO.image` in src/data/settings.ts). On phones under 400 px the theme switch moves into the Menu ("Light / dark mode") so the header fits; under 360 px the mark is hidden.
+- Dropdown descriptions no longer cut off; "Student Groups" described as thesis and project groups.
+- Colour review (all pages, light and dark): cover images are slightly dimmed in dark mode so white figures don't glare.
+
+## [1.2.1] — 2026-12-11 · Menu, text selection, People cards (not yet deployed)
+- **Main menu:** "More" removed — News and Contact are top-level. On tablets and laptops all items sit in one row; when space runs out, items move one by one from the right into an automatic "More" menu (768 px: About, Research, Publications + More; 1024 px: everything but News and Contact; ≥1180 px: everything). Phones: the menu button now says "Menu".
+- **Text selection:** selected text is now solid accent with paper-coloured text, readable on every background (it was almost invisible on the lab header and footer).
+- **Lab tabs** stay fixed under the main menu on phones too.
+- **People:** members are shown in their thesis/project groups (group name, semester and title once), with redesigned cards — larger photo, a tidy details list (student ID, semester, started) and e-mail/phone with icons. Filter buttons by group. Group pages use the same cards.
+- Contact page links students to Join Us.
+- Synced owner's edits from GitHub (profile.md, CV PDF).
+- Verified: build clean; HTML valid; 5,190 internal links, 0 broken; axe 0 violations on 59 pages × light/dark; 12-viewport audit: no overflow, no small text, no small tap targets.
+
 ## [1.2.0-content2] — 2026-12-11 · Student details (not yet deployed)
 - 15 B.Sc. students with full names, photos (face-centred crops), student IDs, semester, thesis start, e-mail and phone (owner's decision; all shown). Thesis Groups 01–04 and Project Group 01 with titles and descriptions; Thesis Group 04 is new.
 - New person fields `studentId`, `semester`, `thesisStart`, `email`, `phone`, and a per-person `hide: [...]` list to hide any field on the website.

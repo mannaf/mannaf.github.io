@@ -4,10 +4,10 @@ import { LOGO } from '@/data/settings';
 import { SITE } from '@/lib/site';
 const { image, imageDark, showName, height } = LOGO;
 ---
-<a href="/" class="flex items-center gap-3 font-serif text-lg font-medium tracking-tight text-ink no-underline" aria-label={`${SITE.title} — home`}>
+<a href="/" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-serif text-[1.05rem] font-medium tracking-tight text-ink no-underline sm:gap-3 sm:text-lg" aria-label={`${SITE.title} — home`}>
   {image && (
     <>
-      <img src={image} alt="" height={height} style={`height:${height}px`} class:list={['w-auto', imageDark && 'dark:hidden']} />
+      <img src={image} alt="" height={height} style={`height:${height}px`} class:list={['hidden w-auto min-[360px]:block', imageDark && 'dark:!hidden']} />
       {imageDark && <img src={imageDark} alt="" height={height} style={`height:${height}px`} class="hidden w-auto dark:block" />}
     </>
   )}

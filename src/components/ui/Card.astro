@@ -7,7 +7,7 @@ const { href, title, eyebrow, summary, cover, coverAlt = '', tone } = Astro.prop
 ---
 <article class:list={['group relative flex flex-col overflow-hidden rounded-md border border-rule bg-surface transition duration-200 hover:-translate-y-0.5 hover:border-tone/50 hover:shadow-[0_10px_28px_-14px_rgb(0_0_0/0.22)]', tone && `tone-${tone}`]}>
   <span class="block h-1 w-full bg-tone" aria-hidden="true"></span>
-  {cover && <img src={cover} alt={coverAlt} loading="lazy" decoding="async" class="aspect-[16/9] w-full object-cover" />}
+  {cover && <img src={cover} alt={coverAlt} loading="lazy" decoding="async" class="aspect-[16/9] w-full object-cover dark:brightness-[.82]" />}
   <div class="flex flex-1 flex-col p-5 sm:p-6">
     {eyebrow && <p class="eyebrow mb-3 !text-tone"><Text value={eyebrow} /></p>}
     <h3 class="font-serif text-xl font-medium leading-snug">

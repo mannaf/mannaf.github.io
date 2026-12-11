@@ -2,6 +2,8 @@
 /**
  * Colourful header: each menu item carries its section's tone (src/data/navigation.ts).
  * Hover = soft tinted pill; active = tone text + tone underline; dropdowns = text with a tone dot.
+ * Priority menu: on tablets and laptops every item sits in one row; when there isn't room, items move
+ * one by one from the right into a "More" menu. Phones get the full-screen "Menu".
  */
 import { mainNav as allNav, type NavLink, type NavItem } from '@/data/navigation';
 import { navCounts } from '@/lib/nav-counts';
@@ -24,25 +26,25 @@ const underline = "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[
 ---
 <div class="stripe-palette h-1 w-full" aria-hidden="true"></div>
 <header data-header class="sticky top-0 z-40 border-b border-transparent bg-paper/90 backdrop-blur transition-[border-color,padding] duration-300 data-[scrolled]:border-rule">
-  <div class="container-page flex h-16 items-center justify-between gap-6">
+  <div class="container-page flex h-16 items-center justify-between gap-3 md:gap-6">
     <Logo />
 
-    <nav aria-label="Main" class="hidden lg:block">
-      <ul class="flex items-center gap-0.5 text-[0.9rem]">
-        {mainNav.map((item) =>
+    <nav aria-label="Main" class="hidden min-w-0 flex-1 justify-center md:flex" data-pnav>
+      <ul class="flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[0.9rem]" data-pnav-list>
+        {mainNav.map((item, idx) =>
           'href' in item ? (
-            <li class={`tone-${item.tone}`}>
+            <li class={`tone-${item.tone}`} data-pi={idx}>
               <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}
                 class:list={['relative block rounded-full px-3 py-1.5 font-medium no-underline transition-colors duration-200 hover:bg-tone-soft hover:text-tone', isActive(item.href) ? `text-tone ${underline}` : 'text-ink']}>{item.label}</a>
             </li>
           ) : (
-            <li class={`relative tone-${item.tone}`} data-dropdown>
+            <li class={`relative tone-${item.tone}`} data-dropdown data-pi={idx}>
               <button type="button" aria-expanded="false"
                 class:list={['relative flex items-center gap-1 rounded-full px-3 py-1.5 font-medium transition-colors duration-200 hover:bg-tone-soft hover:text-tone aria-expanded:bg-tone-soft aria-expanded:text-tone', groupActive(item.children) ? `text-tone ${underline}` : 'text-ink']}>
                 {item.label}
                 <svg class="size-3 transition-transform duration-200 [[aria-expanded=true]>&]:rotate-180" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
               </button>
-              <div hidden data-panel class:list={['absolute left-1/2 top-full z-50 mt-3 -translate-x-1/2 overflow-hidden rounded-lg border border-rule bg-surface shadow-[0_18px_40px_-18px_rgb(0_0_0/0.3)]', sections(item.children).length > 1 ? 'w-[34rem]' : 'w-64']}>
+              <div hidden data-panel class:list={['absolute left-1/2 top-full z-50 mt-3 -translate-x-1/2 overflow-hidden whitespace-normal rounded-lg border border-rule bg-surface shadow-[0_18px_40px_-18px_rgb(0_0_0/0.3)]', sections(item.children).length > 1 ? 'w-[34rem]' : 'w-72']}>
                 <div class="h-0.5 bg-tone" aria-hidden="true"></div>
                 <div class:list={['p-2', sections(item.children).length > 1 && 'grid grid-cols-2 gap-1']}>
                   {sections(item.children).map((sec) => (
@@ -69,6 +71,27 @@ const underline = "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[
             </li>
           ),
         )}
+        <li class="tone-indigo relative" data-dropdown data-more hidden>
+          <button type="button" aria-expanded="false" class="relative flex items-center gap-1 rounded-full px-3 py-1.5 font-medium text-ink transition-colors duration-200 hover:bg-tone-soft hover:text-tone aria-expanded:bg-tone-soft aria-expanded:text-tone data-[active]:text-tone">
+            More
+            <svg class="size-3 transition-transform duration-200 [[aria-expanded=true]>&]:rotate-180" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+            <span data-more-line hidden class="absolute inset-x-3 -bottom-[13px] h-[3px] rounded-full bg-tone" aria-hidden="true"></span>
+          </button>
+          <div hidden data-panel class="absolute right-0 top-full z-50 mt-3 max-h-[75vh] w-72 overflow-y-auto whitespace-normal rounded-lg border border-rule bg-surface p-2 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.3)]">
+            {mainNav.map((item, idx) => (
+              <div data-more-for={idx} hidden class={`tone-${item.tone}`}>
+                {'href' in item
+                  ? <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class="flex items-center gap-3 rounded-md px-3 py-2.5 font-medium text-ink no-underline hover:bg-tone-soft hover:text-tone aria-[current=page]:text-tone"><span class="size-2 shrink-0 rounded-full bg-tone" aria-hidden="true"></span>{item.label}</a>
+                  : <>
+                      <p class="eyebrow px-3 pb-1 pt-3 !text-tone">{item.label}</p>
+                      <ul>{item.children.map((c) => (
+                        <li class={`tone-${c.tone}`}><a href={c.href} aria-current={isActive(c.href) ? 'page' : undefined} class="flex items-center gap-3 rounded-md px-3 py-2 text-ink no-underline hover:bg-tone-soft hover:text-tone aria-[current=page]:text-tone"><span class="size-2 shrink-0 rounded-full bg-tone" aria-hidden="true"></span>{c.label}</a></li>
+                      ))}</ul>
+                    </>}
+              </div>
+            ))}
+          </div>
+        </li>
       </ul>
     </nav>
 
@@ -76,17 +99,18 @@ const underline = "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[
       <a href="/search/" data-search-open title="Search (Ctrl+K)" class="tone-sky grid size-9 place-items-center rounded-full text-muted transition hover:bg-tone-soft hover:text-tone" aria-label="Search the site">
         <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
       </a>
-      <ThemeToggle />
-      <noscript><a href="#site-nav" class="rounded-full px-3 py-1.5 text-sm font-medium text-ink lg:hidden">Menu ↓</a></noscript>
-      <button type="button" data-menu-open class="grid size-9 place-items-center rounded-full text-ink hover:bg-accent-soft lg:hidden" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">
-        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <span class="max-[399px]:hidden"><ThemeToggle /></span>
+      <noscript><a href="#site-nav" class="rounded-full px-3 py-1.5 text-sm font-medium text-ink md:hidden">Menu ↓</a></noscript>
+      <button type="button" data-menu-open class="flex h-9 items-center gap-1.5 rounded-full border border-rule pl-2.5 pr-3 text-sm font-medium text-ink hover:bg-accent-soft md:hidden" aria-controls="mobile-menu" aria-expanded="false">
+        <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        Menu
       </button>
     </div>
   </div>
 </header>
 
 <!-- Mobile menu: clean serif list, colour line per section -->
-<div id="mobile-menu" hidden class="fixed inset-0 z-50 overflow-y-auto bg-paper lg:hidden">
+<div id="mobile-menu" hidden class="fixed inset-0 z-50 overflow-y-auto bg-paper md:hidden">
   <div class="stripe-palette h-1 w-full" aria-hidden="true"></div>
   <div class="container-page flex h-16 items-center justify-between">
     <Logo />
@@ -121,6 +145,10 @@ const underline = "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[
       <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
       Search the site
     </a>
+    <button type="button" data-theme-toggle class="mt-4 flex items-center gap-2 text-muted">
+      <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" /></svg>
+      Light / dark mode
+    </button>
   </nav>
 </div>
 
@@ -136,7 +164,14 @@ const underline = "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[
   const set = (d: HTMLElement, open: boolean) => {
     if (open && d.querySelector('button')!.getAttribute('aria-expanded') !== 'true') openedAt.set(d, Date.now());
     d.querySelector('button')!.setAttribute('aria-expanded', String(open));
-    d.querySelector<HTMLElement>('[data-panel]')!.hidden = !open;
+    const panel = d.querySelector<HTMLElement>('[data-panel]')!;
+    panel.hidden = !open;
+    if (open) { // keep the panel inside the window on narrower screens
+      panel.style.marginLeft = '';
+      const r = panel.getBoundingClientRect();
+      const dx = r.right > innerWidth - 8 ? innerWidth - 8 - r.right : r.left < 8 ? 8 - r.left : 0;
+      if (dx) panel.style.marginLeft = `${dx}px`;
+    }
   };
   const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   dropdowns.forEach((d) => {
@@ -156,6 +191,32 @@ const underline = "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[
   });
   document.addEventListener('click', (e) => dropdowns.forEach((d) => !d.contains(e.target as Node) && set(d, false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dropdowns.forEach((d) => set(d, false)); });
+
+  // Priority menu: move items that don't fit, right to left, into "More".
+  const pnav = document.querySelector<HTMLElement>('[data-pnav]');
+  if (pnav) {
+    const list = pnav.querySelector<HTMLElement>('[data-pnav-list]')!;
+    const items = [...list.querySelectorAll<HTMLElement>(':scope > [data-pi]')];
+    const more = list.querySelector<HTMLElement>('[data-more]')!;
+    const entries = [...more.querySelectorAll<HTMLElement>('[data-more-for]')];
+    const fit = () => {
+      if (getComputedStyle(pnav).display === 'none') return;
+      dropdowns.forEach((x) => set(x, false));
+      items.forEach((i) => (i.hidden = false)); entries.forEach((e) => (e.hidden = true)); more.hidden = true;
+      const room = pnav.clientWidth;
+      if (list.offsetWidth > room) {
+        more.hidden = false;
+        for (let k = items.length - 1; k >= 0 && list.offsetWidth > room; k--) { items[k]!.hidden = true; entries[k]!.hidden = false; }
+      }
+      const active = entries.some((e) => !e.hidden && e.querySelector('[aria-current="page"]'));
+      const btn = more.querySelector('button')!;
+      btn.toggleAttribute('data-active', active);
+      more.querySelector<HTMLElement>('[data-more-line]')!.hidden = !active;
+    };
+    new ResizeObserver(fit).observe(pnav);
+    document.fonts?.ready.then(fit);
+    fit();
+  }
 
   // Mobile menu
   const menu = document.getElementById('mobile-menu')!;

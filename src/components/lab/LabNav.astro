@@ -7,7 +7,7 @@ const counts = await navCounts();
 const items = labNav.filter((i) => !i.requires || counts[i.requires] > 0);
 const active = (href: string) => (href === '/lab/' ? path === '/lab/' : path.startsWith(href));
 ---
-<nav aria-label="Mannaf Lab" class="tone-indigo z-30 border-b border-rule bg-surface/95 backdrop-blur md:sticky md:top-16">
+<nav aria-label="Mannaf Lab" class="tone-indigo sticky top-16 z-30 border-b border-rule bg-surface/95 backdrop-blur">
   <div data-labbar class="container-page flex items-center gap-7 overflow-x-auto text-[0.9rem] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     {items.map((i) => (
       <a href={i.href} aria-current={active(i.href) ? 'page' : undefined}

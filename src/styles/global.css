@@ -106,7 +106,8 @@
     line-height: 1.15;
   }
   a { @apply text-accent; text-underline-offset: 0.2em; }
-  ::selection { background: var(--accent-soft); }
+  /* Selected text: solid accent with paper-coloured text — readable on every background (light, dark, lab header, footer). */
+  ::selection { background: var(--accent); color: var(--paper); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
   hr { border-color: var(--rule); }
 }
