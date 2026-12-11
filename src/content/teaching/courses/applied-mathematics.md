@@ -3,7 +3,7 @@ title: Applied Mathematics
 institution: International Maritime Academy
 department: Department of Marine Engineering and Nautical Science
 level: Undergraduate
-status: current
+status: past
 summary: "Mathematics applied to real problems — calculus, differential equations and trigonometry for navigation, stability and operations."
 draft: true   # hidden for now with the International Maritime Academy (owner, Dec 2026); set false to show
 order: 6

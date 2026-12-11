@@ -3,7 +3,7 @@ title: Engineering Mathematics
 institution: International Maritime Academy
 department: Department of Marine Engineering and Nautical Science
 level: Undergraduate
-status: current
+status: past
 summary: "Core mathematical methods for engineering — calculus, differential equations and vector analysis applied to physical and technical problems."
 draft: true   # hidden for now with the International Maritime Academy (owner, Dec 2026); set false to show
 order: 5

@@ -3,7 +3,7 @@ title: Differential Equations
 institution: Northern University of Bangladesh
 department: Department of Computer Science and Engineering
 level: Undergraduate
-status: current
+status: past
 summary: "An introduction to ordinary differential equations — how to formulate them, solve them analytically and numerically, and use them to model change in engineering and computing."
 order: 1
 ---

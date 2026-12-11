@@ -3,7 +3,7 @@ title: Statistics
 institution: Northern University of Bangladesh
 department: Department of Computer Science and Engineering
 level: Undergraduate
-status: current
+status: past
 summary: "Collecting, summarizing and drawing conclusions from data — descriptive statistics, estimation, hypothesis testing and regression."
 order: 4
 ---

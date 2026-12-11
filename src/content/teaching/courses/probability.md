@@ -3,7 +3,7 @@ title: Probability
 institution: Northern University of Bangladesh
 department: Department of Computer Science and Engineering
 level: Undergraduate
-status: current
+status: past
 summary: "The mathematics of uncertainty — random variables, distributions and expectation, with applications in computing and data analysis."
 order: 3
 ---

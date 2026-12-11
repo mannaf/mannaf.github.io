@@ -3,7 +3,7 @@ title: Linear Algebra
 institution: Northern University of Bangladesh
 department: Department of Computer Science and Engineering
 level: Undergraduate
-status: current
+status: past
 summary: "Vectors, matrices and linear transformations — the language behind computer graphics, data science and machine learning."
 order: 2
 ---
