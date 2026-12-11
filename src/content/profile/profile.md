@@ -50,6 +50,20 @@ positions:
   #   current: true
   #   duties:
   #     - Teaching Engineering Mathematics and Applied Mathematics.
+
+  - title: Mathematics Educator
+    organization: Higher Education
+    location: Bangladesh
+    period: Aug 2025
+    current: true
+    duties: >
+      Teaching Engineering Mathematics and Applied Mathematics,
+      with an emphasis on mathematical applications in
+      engineering and technical disciplines.
+    subjects:
+      - Engineering Mathematics
+      - Applied Mathematics
+
   - title: Lecturer
     department: Department of Mathematics
     institution: European University of Bangladesh
