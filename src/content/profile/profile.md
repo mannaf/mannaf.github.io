@@ -51,7 +51,7 @@ positions:
   #   duties:
   #     - Teaching Engineering Mathematics and Applied Mathematics.
   - title: Mathematics Educator
-    department: ""
+    department:
     institution: Higher Education
     location: Bangladesh
     start: Aug 2025
