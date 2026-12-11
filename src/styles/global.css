@@ -67,7 +67,7 @@
   --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
   --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --container-prose: 720px;
+  --container-prose: var(--container-page); /* text uses the full page width */
   --container-page: 1120px;
 }
 
@@ -135,6 +135,15 @@
   &:hover, &:focus-visible { background-size: 100% 1px; }
 }
 
+/* Justified paragraphs with hyphenation (long-form text and page intros) */
+/* Phones (< 480px) stay left-aligned: justified text in a narrow column leaves wide gaps between words. */
+@utility text-flow {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+  @media (min-width: 30rem) { text-align: justify; text-justify: inter-word; }
+}
+
 /* Long-form content (Markdown/MDX bodies) */
 @utility prose-academic {
   @apply prose max-w-none;
@@ -157,6 +166,11 @@
   & :where(.katex-display) { @apply overflow-x-auto overflow-y-hidden py-1; }
   & :where(a) { overflow-wrap: anywhere; }
   & :where(img) { border-radius: 6px; }
+  & :where(p, li, blockquote, dd):not(:where(.not-prose, .not-prose *)) {
+    hyphens: auto; -webkit-hyphens: auto;
+    @media (min-width: 30rem) { text-align: justify; text-justify: inter-word; }
+  }
+  & :where(td, th, figcaption, .katex-display) { text-align: left; hyphens: manual; }
 }
 
 /* Draft/placeholder marker, visible only in development */

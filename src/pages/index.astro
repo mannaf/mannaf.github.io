@@ -60,7 +60,7 @@ const num = () => String(++n).padStart(2, '0');
         <p class="eyebrow reveal flex flex-wrap items-center gap-x-2"><span class="text-[var(--c-teal)]">Applied Mathematics</span><span aria-hidden="true">·</span><span class="text-[var(--c-indigo)]">Collective Behavior</span><span aria-hidden="true">·</span><span class="text-[var(--c-coral)]">Complex Systems</span></p>
         <h1 class="reveal mt-5 text-[2.6rem] leading-[1.05] sm:text-[3.5rem]">{p.name}</h1>
         <p class="reveal mt-3 font-serif text-xl italic text-muted">{current?.title}, {current?.institution}</p>
-        <p class="reveal mt-7 max-w-2xl text-lg leading-relaxed text-ink">{p.tagline}</p>
+        <p class="reveal mt-7 text-flow text-lg leading-relaxed text-ink">{p.tagline}</p>
         <ul class="reveal mt-6 flex flex-wrap gap-2" aria-label="Research focus">
           {p.focus.map((f) => <li><Tag auto={f}>{f}</Tag></li>)}
         </ul>
@@ -97,7 +97,7 @@ const num = () => String(++n).padStart(2, '0');
   <section class="container-page py-14 sm:py-20" aria-labelledby="about-h">
     <SectionHeader tone="teal" number={num()} label="About" title="Research profile" id="about-h" href="/about/" linkText="More about me" />
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <p class="reveal max-w-(--container-prose) text-lg leading-relaxed">{firstBioParagraph}</p>
+      <p class="reveal text-flow text-lg leading-relaxed">{firstBioParagraph}</p>
       <div class="reveal">
         <p class="eyebrow mb-4">Research interests</p>
         <ul class="space-y-2 border-l border-rule pl-4 text-[0.95rem] text-muted">

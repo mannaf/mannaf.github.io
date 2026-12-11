@@ -45,7 +45,7 @@ const statusLabel = { ongoing: 'Ongoing', completed: 'Completed', planned: 'Plan
 
   <section class="mt-20" aria-labelledby="coauthors-h">
     <SectionHeader number="04" label="Co-authors" title="Co-authors" id="coauthors-h" />
-    <p class="-mt-2 mb-6 max-w-2xl text-muted">Generated from the author lists of my publications. Select a name to see our joint papers.{hasCollaborators && <> Ongoing research partners are listed on the <a href="/lab/collaborators/" class="link-underline">Collaborators</a> page.</>}</p>
+    <p class="-mt-2 mb-6 text-flow text-muted">Generated from the author lists of my publications. Select a name to see our joint papers.{hasCollaborators && <> Ongoing research partners are listed on the <a href="/lab/collaborators/" class="link-underline">Collaborators</a> page.</>}</p>
     <CollaboratorList />
   </section>
 

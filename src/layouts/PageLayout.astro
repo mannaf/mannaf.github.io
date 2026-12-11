@@ -23,7 +23,7 @@ const { title, eyebrow, intro, description = intro, image, narrow = false, searc
       <div class="container-page pt-10 pb-6 sm:pt-24 sm:pb-10">
         {eyebrow && <p class="eyebrow mb-4 flex items-center gap-2 !text-tone"><span class="inline-block h-2.5 w-2.5 rounded-full bg-tone" aria-hidden="true"></span>{eyebrow}</p>}
         <h1 class="max-w-3xl text-4xl sm:text-[2.75rem]">{title}</h1>
-        {intro && <p class="mt-5 max-w-2xl text-lg text-muted">{intro}</p>}
+        {intro && <p class="mt-5 text-flow text-lg text-muted">{intro}</p>}
         <WaveDivider class="mt-10" />
       </div>
     </header>

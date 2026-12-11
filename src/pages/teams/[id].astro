@@ -25,7 +25,7 @@ const pubs = (await getEntries(d.publications)).filter(Boolean).filter(isPublish
 const title = stripPlaceholders(d.name);
 ---
 <DetailLayout updated={lastUpdated(entry.filePath)} tone="green" title={title} description={stripPlaceholders(d.summary)} image={d.cover} eyebrow="Research team" crumbs={[{ label: 'Mannaf Lab', href: '/lab/' }, { label: 'Research Teams', href: '/teams/' }, { label: title }]}>
-  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  <p slot="lead" class="mt-5 text-flow text-lg text-muted"><Text value={d.summary} /></p>
   {d.cover && <CoverImage src={d.cover} alt={d.coverAlt} class="rounded-md" />}
   <Content components={mdxComponents} />
   <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />

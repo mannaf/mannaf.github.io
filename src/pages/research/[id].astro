@@ -23,7 +23,7 @@ const years = d.startYear ? `${d.startYear} – ${d.endYear ?? (d.status === 'on
 ---
 <DetailLayout updated={lastUpdated(entry.filePath)} tone="indigo" title={d.title} description={stripPlaceholders(d.summary)} image={d.cover} eyebrow={d.status === 'ongoing' ? 'Ongoing research' : 'Research'}
   crumbs={[{ label: 'Research', href: '/research/' }, { label: d.title }]}>
-  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  <p slot="lead" class="mt-5 text-flow text-lg text-muted"><Text value={d.summary} /></p>
   {d.cover && <CoverImage src={d.cover} alt={d.coverAlt} class="rounded-md" />}
   <Content components={mdxComponents} />
   <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />

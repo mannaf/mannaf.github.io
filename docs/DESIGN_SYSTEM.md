@@ -61,7 +61,7 @@ Fonts are self-hosted via `@fontsource-variable/*` (no external requests). Maths
 - Numbers that change (the model read-out) use tabular figures.
 
 ## Layout
-- `container-page` → max 1120 px; `container-prose` → max 720 px; side padding 20/32 px.
+- `container-page` → max 1120 px; `container-prose` → same 1120 px (text uses the full page width; paragraphs justified with hyphenation from 480 px up, left-aligned on phones — utility `text-flow`); side padding 20/32 px.
 - Spacing on the 8-pt scale; 64–128 px between major sections.
 - Radius 6 px (`rounded-md`); shadow only on hover.
 

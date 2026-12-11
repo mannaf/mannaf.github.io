@@ -53,7 +53,7 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
   <section aria-labelledby="apply-h" class="rounded-xl border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-6 sm:p-10">
     <p class="eyebrow !text-tone">{String(++n).padStart(2, '0')} — How to apply</p>
     <h2 id="apply-h" class="mt-2 text-3xl">How to apply</h2>
-    <p class="mt-3 max-w-2xl text-muted">{anyOpen ? 'Send an email to the principal investigator with:' : 'There are no open positions at the moment, but you are welcome to get in touch. Please include:'}</p>
+    <p class="mt-3 text-flow text-muted">{anyOpen ? 'Send an email to the principal investigator with:' : 'There are no open positions at the moment, but you are welcome to get in touch. Please include:'}</p>
     <ol class="mt-5 grid gap-3 sm:grid-cols-2">
       {JOIN.checklist.map((c, i) => <li class="flex gap-3 rounded-md bg-surface/80 p-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-tone font-medium text-white dark:text-paper">{i + 1}</span><span class="pt-0.5">{c}</span></li>)}
     </ol>

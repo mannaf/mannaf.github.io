@@ -39,7 +39,7 @@ const chip = 'rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:b
             <header class="mb-5 grid gap-x-8 gap-y-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline">
               <h3 id={`${a.key}-h`} class="font-serif text-2xl leading-snug">{a.href ? <a href={a.href} class="link-quiet"><Text value={a.title} /></a> : <Text value={a.title} />}</h3>
               <p class="text-sm text-muted md:text-right"><time datetime={a.date.toISOString().slice(0, 10)}>{formatDate(a.date)}</time> · {a.eventType ?? a.categoryLabel} · {a.photos.length} {a.photos.length === 1 ? 'photo' : 'photos'}</p>
-              {a.summary && <p class="max-w-3xl text-[0.95rem] text-muted md:col-span-2"><Text value={a.summary} /></p>}
+              {a.summary && <p class="text-flow text-[0.95rem] text-muted md:col-span-2"><Text value={a.summary} /></p>}
             </header>
             <Gallery images={a.photos} label={`Photos: ${stripPlaceholders(a.title)}`} captions={false} max={6} class="" />
             {a.href && <p class="mt-3 text-sm"><a href={a.href} class="link-underline inline-block py-1 font-medium text-tone">About this event <span aria-hidden="true">→</span></a></p>}

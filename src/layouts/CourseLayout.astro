@@ -23,7 +23,7 @@ const tab = 'relative shrink-0 py-3 text-[0.9rem] font-medium text-muted no-unde
       <div class="container-page pt-10 pb-8 sm:pt-14">
         <Breadcrumbs items={crumbs} />
         <p class="eyebrow mt-8 flex items-center gap-2 !text-tone"><span class="inline-block size-2.5 rounded-full bg-tone" aria-hidden="true"></span>{meta || d.institution}</p>
-        <p class="mt-3 max-w-3xl font-serif text-3xl leading-tight text-ink sm:text-[2.5rem]"><a href={`/teaching/${course.id}/`} class="text-inherit no-underline"><Text value={d.title} /></a></p>
+        <p class="mt-3 font-serif text-3xl leading-tight text-ink sm:text-[2.5rem]"><a href={`/teaching/${course.id}/`} class="text-inherit no-underline"><Text value={d.title} /></a></p>
         <p class="mt-3 text-sm text-muted">{[d.department, d.institution].filter(Boolean).join(', ')}</p>
       </div>
     </div>

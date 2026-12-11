@@ -25,7 +25,7 @@ const activities = [...d.activities].sort((a, b) => +(b.date ?? 0) - +(a.date ??
 const title = stripPlaceholders(d.name);
 ---
 <DetailLayout updated={lastUpdated(entry.filePath)} tone="rose" title={title} description={stripPlaceholders(d.summary)} image={d.cover} eyebrow="Student group" crumbs={[{ label: 'Mannaf Lab', href: '/lab/' }, { label: 'Student Groups', href: '/groups/' }, { label: title }]}>
-  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  <p slot="lead" class="mt-5 text-flow text-lg text-muted"><Text value={d.summary} /></p>
   {d.cover && <CoverImage src={d.cover} alt={d.coverAlt} class="rounded-md" />}
   <h2>Purpose</h2>
   <p><Text value={d.purpose} /></p>

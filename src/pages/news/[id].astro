@@ -19,7 +19,7 @@ const { Content } = await render(entry);
 const ev = entry.data.event ? await getEntry(entry.data.event) : undefined;
 ---
 <DetailLayout updated={lastUpdated(entry.filePath)} tone="sky" title={d.title} description={d.summary} image={d.cover} eyebrow={formatDate(d.date)} crumbs={[{ label: 'News', href: '/news/' }, { label: formatDate(d.date, 'short') }]}>
-  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted">{d.summary}</p>
+  <p slot="lead" class="mt-5 text-flow text-lg text-muted">{d.summary}</p>
   {d.cover && <CoverImage src={d.cover} alt={d.coverAlt} class="not-prose mb-8 w-full rounded-md border border-rule object-cover" />}
   <Content components={mdxComponents} />
   <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />

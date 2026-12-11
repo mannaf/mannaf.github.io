@@ -31,7 +31,7 @@ const title = stripPlaceholders(d.title);
 ---
 <DetailLayout tone="indigo" title={d.title} description={stripPlaceholders(d.summary)} image={d.poster} eyebrow={TYPE_LABEL[d.type]}
   crumbs={[{ label: 'Mannaf Lab', href: '/lab/' }, { label: 'Events', href: '/lab/events/' }, { label: title }]}>
-  <p slot="lead" class="mt-5 max-w-2xl text-lg text-muted"><Text value={d.summary} /></p>
+  <p slot="lead" class="mt-5 text-flow text-lg text-muted"><Text value={d.summary} /></p>
   {d.poster && <img src={d.poster} alt={d.posterAlt ?? `Poster: ${title}`} class="not-prose mb-8 w-full max-w-md rounded-md border border-rule" />}
   <Content components={mdxComponents} />
   <MediaBlock videos={d.videos} gallery={[...d.gallery, ...extraPhotos].filter((p) => !p.people || p.peopleConsent)} />

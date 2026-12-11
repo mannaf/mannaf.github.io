@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.2] — 2026-12-12 · Full-width, justified text (not yet deployed)
+- Page intros and all long text (biography, teaching philosophy, research statement, project pages, course pages, contact, news, teams, groups, lab) now use the full page width instead of a narrow column.
+- Paragraphs are justified with automatic hyphenation on tablets and desktops; on phones (under 480 px wide) they stay left-aligned to avoid large gaps between words. Tables, captions and maths stay left-aligned.
+- Book covers have fixed sizes so the page does not shift while loading.
+
 ## [1.3.1] — 2026-12-12 · Cards, collaborator photos, People filter (not yet deployed)
 - **One card design everywhere** (research, courses, teams, student groups, books, lab overview): colour bar, eyebrow with dot, serif title, summary limited to 3 lines, footer with member photos, facts and "View →". Student-group cards show Thesis/Project + semester, the thesis title and the members' photos; team cards show members; research cards show publications.
 - **Collaborator cards** redesigned (large photo, designation in colour, affiliation, interest tags, joint papers, links, "Profile →"); **photos added** for Udoy Sankar Basak, Md. Habibul Bashar and Md. Ekramul Islam.
