@@ -125,3 +125,6 @@ One 1200×630 PNG per page, generated at build (`src/pages/og/[...path].png.ts`,
 
 ## Layouts
 `BaseLayout` (head, header, footer) → `PageLayout` (index pages) and `DetailLayout` (items, with breadcrumbs, optional aside, KaTeX CSS).
+
+## Buttons
+- `<Button href variant="primary|secondary|ghost" size="md|sm" icon="arrow|download|mail|external">` — all variants share one height (44 px, or 36 px for `sm`) and an 8 px radius, so buttons line up in a row. One primary button per group.

@@ -125,6 +125,6 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
       <h2 class="mt-2 text-3xl">Interested in working with us?</h2>
       <p class="mt-3 text-flow text-muted">Students and researchers interested in collective behavior, nonlinear dynamics or mathematical modeling are welcome to get in touch.</p>
     </div>
-    <div class="flex flex-wrap gap-3"><Button href="/lab/join-us/" variant="primary">Join us</Button><Button href={`mailto:${LAB.contactEmail}?subject=${encodeURIComponent('Enquiry — Mannaf Lab')}`}>Email the lab</Button></div>
+    <div class="flex flex-wrap gap-3"><Button href="/lab/join-us/" variant="primary" icon="arrow">Join us</Button><Button href={`mailto:${LAB.contactEmail}?subject=${encodeURIComponent('Enquiry — Mannaf Lab')}`} icon="mail">Email the lab</Button></div>
   </section>
 </LabLayout>

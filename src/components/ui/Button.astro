@@ -1,13 +1,37 @@
 ---
-interface Props { href: string; variant?: 'primary' | 'secondary' | 'ghost'; download?: boolean; external?: boolean; class?: string }
-const { href, variant = 'secondary', download = false, external = false, class: cls = '' } = Astro.props;
+/**
+ * Button-styled link. All variants share one height and shape so they line up in a row.
+ * icon: 'arrow' (after the text), 'download', 'mail', 'external' (before/after as appropriate).
+ */
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md';
+  icon?: 'arrow' | 'download' | 'mail' | 'external';
+  download?: boolean;
+  external?: boolean;
+  class?: string;
+}
+const { href, variant = 'secondary', size = 'md', icon, download = false, external = false, class: cls = '' } = Astro.props;
 const styles = {
-  primary: 'bg-accent text-paper hover:opacity-90',
-  secondary: 'border border-rule text-ink hover:border-accent hover:text-accent',
-  ghost: 'text-accent hover:bg-accent-soft',
+  primary: 'border border-accent bg-accent text-paper shadow-[0_6px_16px_-8px_var(--accent)] hover:-translate-y-px hover:opacity-95 hover:shadow-[0_10px_22px_-10px_var(--accent)]',
+  secondary: 'border border-rule bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:-translate-y-px hover:border-accent/60 hover:text-accent',
+  ghost: 'border border-transparent text-accent hover:bg-accent-soft',
 };
+const sizes = { sm: 'h-9 gap-1.5 px-3.5 text-[0.85rem]', md: 'h-11 gap-2 px-5 text-[0.95rem]' };
+const paths = {
+  download: 'M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  external: 'M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4',
+  arrow: 'M5 12h14m-5-5 5 5-5 5',
+};
+const before = icon === 'download' || icon === 'mail';
+const svg = icon ? paths[icon] : undefined;
 ---
 <a href={href} download={download || undefined} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}
-  class:list={['inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium no-underline transition duration-200', styles[variant], cls]}>
-  <slot />{external && <span class="sr-only">(opens in a new tab)</span>}
+  class:list={['group/btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg font-medium no-underline transition duration-200', sizes[size], styles[variant], cls]}>
+  {svg && before && <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={svg} /></svg>}
+  <slot />
+  {svg && !before && <svg class:list={['size-4 shrink-0', icon === 'arrow' && 'transition-transform duration-200 group-hover/btn:translate-x-0.5']} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={svg} /></svg>}
+  {external && <span class="sr-only">(opens in a new tab)</span>}
 </a>

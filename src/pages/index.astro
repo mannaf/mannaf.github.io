@@ -30,11 +30,21 @@ const research = (await getCollection('research', isPublished)).sort(byOrder).sl
 const allPubs = await getCollection('publications', isPublished);
 const selected = allPubs.filter((x) => x.data.featured).sort((a, b) => b.data.year - a.data.year).slice(0, HOME.publications);
 const courses = (await getCollection('courses', (e) => isPublished(e) && e.data.status === 'current')).sort(byOrder);
-const coursesByInstitution = Object.entries(Object.groupBy(courses, (c) => c.data.institution));
 const teams = (await getCollection('teams', isPublished)).sort(byOrder).slice(0, HOME.teams);
 const groups = (await getCollection('student-groups', isPublished)).sort(groupOrder).slice(0, HOME.groups);
 const books = (await getCollection('books', isPublished)).sort(byOrder).slice(0, HOME.books);
 const resourceCount = (await getCollection('resources', isPublished)).length;
+const notes = await getCollection('notes', isPublished);
+const noteCount = (id: string) => notes.filter((n) => n.data.course.id === id).length;
+const researchTotal = (await getCollection('research', isPublished)).length;
+const groupTotal = (await getCollection('student-groups', isPublished)).length;
+const bookTotal = (await getCollection('books', isPublished)).length;
+const stats = [
+  { value: allPubs.length, label: 'Publications', href: '/publications/' },
+  { value: researchTotal, label: 'Research projects', href: '/research/' },
+  { value: groupTotal, label: 'Student groups', href: '/groups/' },
+  { value: bookTotal, label: bookTotal === 1 ? 'Book' : 'Books', href: '/books/' },
+].filter((x) => x.value > 0);
 const news = (await getCollection('news', isPublished)).sort((a, b) => +b.data.date - +a.data.date).slice(0, HOME.news);
 
 const facts = [
@@ -60,14 +70,14 @@ const num = () => String(++n).padStart(2, '0');
         <p class="eyebrow reveal flex flex-wrap items-center gap-x-2"><span class="text-[var(--c-teal)]">Applied Mathematics</span><span aria-hidden="true">·</span><span class="text-[var(--c-indigo)]">Collective Behavior</span><span aria-hidden="true">·</span><span class="text-[var(--c-coral)]">Complex Systems</span></p>
         <h1 class="reveal mt-5 text-[2.6rem] leading-[1.05] sm:text-[3.5rem]">{p.name}</h1>
         <p class="reveal mt-3 font-serif text-xl italic text-muted">{current?.title}, {current?.institution}</p>
-        <p class="reveal mt-7 text-flow text-lg leading-relaxed text-ink">{p.tagline}</p>
+        <p class="reveal mt-6 max-w-[42rem] text-lg leading-relaxed text-ink">{p.tagline}</p>
         <ul class="reveal mt-6 flex flex-wrap gap-2" aria-label="Research focus">
           {p.focus.map((f) => <li><Tag auto={f}>{f}</Tag></li>)}
         </ul>
-        <div class="reveal mt-9 flex flex-wrap gap-3">
-          <Button href="/research/" variant="primary">Explore my research <span aria-hidden="true">→</span></Button>
-          {p.cv ? <Button href={p.cv} download>Download CV</Button> : <Button href={profileActive ? PROFILE_PATH : '/research/'}>{activeMode?.navLabel ?? 'Research'}</Button>}
-          <Button href="/contact/" variant="ghost">Contact</Button>
+        <div class="reveal mt-8 flex flex-wrap gap-3">
+          <Button href="/research/" variant="primary" icon="arrow">Explore my research</Button>
+          {p.cv ? <Button href={p.cv} download icon="download">Download CV</Button> : <Button href={profileActive ? PROFILE_PATH : '/research/'} icon="arrow">{activeMode?.navLabel ?? 'Research'}</Button>}
+          <Button href="/contact/" variant="ghost" icon="mail">Contact</Button>
         </div>
       </div>
       {p.photo && (
@@ -81,29 +91,42 @@ const num = () => String(++n).padStart(2, '0');
   </section>
 
   <!-- Key facts -->
-  <section aria-label="At a glance" class="container-page -mt-px py-12">
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <section aria-label="At a glance" class="container-page pt-8 sm:pt-10">
+    <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {facts.map((f, i) => (
-        <li class:list={['reveal group relative flex flex-col rounded-md border border-rule border-t-[3px] border-t-tone bg-surface px-5 py-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition sm:py-6', `tone-${factTones[i % 4]}`, f.href && 'hover:border-x-tone/40 hover:border-b-tone/40']}>
-          <p class="text-xs font-semibold uppercase tracking-[0.1em] text-tone">{f.label}</p>
-          <p class="mt-3 font-serif text-lg leading-snug text-ink">{f.href ? <a href={f.href} class="text-inherit no-underline after:absolute after:inset-0">{f.title}</a> : f.title}</p>
-          <p class="mt-1 text-sm text-muted">{f.text}</p>
+        <li class:list={['reveal group relative flex flex-col overflow-hidden rounded-xl border border-rule bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition duration-200', `tone-${factTones[i % 4]}`, f.href && 'hover:-translate-y-0.5 hover:border-tone/50 hover:shadow-[0_16px_32px_-18px_rgb(0_0_0/0.3)]']}>
+          <span class="block h-[3px] w-full bg-tone" aria-hidden="true"></span>
+          <div class="flex flex-1 flex-col p-4 sm:p-5">
+            <p class="text-xs font-semibold uppercase tracking-[0.06em] text-tone sm:tracking-[0.1em]">{f.label}</p>
+            <p class="mt-2 font-serif text-base leading-snug text-ink sm:text-lg">{f.href ? <a href={f.href} class="text-inherit no-underline after:absolute after:inset-0">{f.title}</a> : f.title}</p>
+            <p class="mt-1 text-xs leading-relaxed text-muted sm:text-sm">{f.text}</p>
+          </div>
         </li>
       ))}
     </ul>
   </section>
 
   <!-- About -->
-  <section class="container-page py-10 sm:py-14" aria-labelledby="about-h">
+  <section class="container-page pt-10 pb-10 sm:pt-14 sm:pb-14" aria-labelledby="about-h">
     <SectionHeader tone="teal" number={num()} label="About" title="Research profile" id="about-h" href="/about/" linkText="More about me" />
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <p class="reveal text-flow text-lg leading-relaxed">{firstBioParagraph}</p>
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
       <div class="reveal">
-        <p class="eyebrow mb-4">Research interests</p>
-        <ul class="space-y-2 border-l border-rule pl-4 text-[0.95rem] text-muted">
-          {p.researchInterests.map((r) => <li>{r}</li>)}
-        </ul>
+        <p class="text-flow text-lg leading-relaxed text-ink">{firstBioParagraph}</p>
+        {stats.length > 0 && (
+          <ul class:list={['mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-rule bg-rule', stats.length >= 4 && 'sm:grid-cols-4', stats.length === 3 && 'sm:grid-cols-3']} aria-label="In numbers">
+            {stats.map((x) => (
+              <li class="bg-surface"><a href={x.href} class="group flex h-full flex-col px-4 py-4 text-ink no-underline transition-colors hover:bg-accent-soft/50 sm:px-5">
+                <span class="font-serif text-3xl leading-none text-ink">{x.value}</span>
+                <span class="mt-2 text-xs text-muted group-hover:text-accent">{x.label} <span aria-hidden="true">→</span></span>
+              </a></li>
+            ))}
+          </ul>
+        )}
       </div>
+      <aside class="reveal self-start rounded-xl border border-rule bg-surface p-5 sm:p-6" aria-labelledby="interests-h">
+        <p id="interests-h" class="eyebrow mb-4">Research interests</p>
+        <ul class="flex flex-wrap gap-2">{p.researchInterests.map((r) => <li><Tag auto={r}>{r}</Tag></li>)}</ul>
+      </aside>
     </div>
   </section>
 
@@ -127,29 +150,29 @@ const num = () => String(++n).padStart(2, '0');
   {selected.length > 0 && (
     <section class="tone-coral container-page py-10 sm:py-14" aria-labelledby="pubs-h">
       <SectionHeader tone="coral" number={num()} label="Publications" title="Selected publications" id="pubs-h" href="/publications/" linkText={`All ${allPubs.length} publications`} />
-      <p class="-mt-4 mb-6 text-sm text-muted">First-author journal articles.</p>
+      <p class="-mt-2 mb-5 text-sm text-muted">First-author journal articles.</p>
       <ol class="space-y-3">{selected.map((pub) => <PubItem pub={pub} />)}</ol>
     </section>
   )}
 
   <!-- Teaching -->
-  {courses.length > 0 && (
+  {(courses.length > 0 || resourceCount > 0) && (
     <section class="tone-amber border-y border-rule bg-[var(--c-amber-soft)]/40 py-10 sm:py-14" aria-labelledby="teaching-h">
       <div class="container-page">
-        <SectionHeader tone="amber" number={num()} label="Teaching" title="Courses this year" id="teaching-h" href="/teaching/" linkText="Teaching & notes" />
-        <div class="grid gap-10 md:grid-cols-2">
-          {coursesByInstitution.map(([inst, list]) => (
-            <div class="reveal">
-              <p class="eyebrow mb-3">{inst}</p>
-              <ul class="divide-y divide-rule border-y border-rule">
-                {list!.map((c) => (
-                  <li><a href={`/teaching/${c.id}/`} class="flex items-center justify-between gap-4 py-3 text-ink no-underline transition hover:text-tone">
-                    <span class="font-serif text-lg">{c.data.title}</span><span aria-hidden="true" class="text-muted">→</span>
-                  </a></li>
-                ))}
-              </ul>
-            </div>
+        <SectionHeader tone="amber" number={num()} label="Teaching" title="Courses and resources" id="teaching-h" href="/teaching/" linkText="Teaching & notes" />
+        <div class:list={['grid gap-6 md:grid-cols-2', courses.length + (resourceCount > 0 ? 1 : 0) >= 3 && 'lg:grid-cols-3']}>
+          {courses.map((c) => (
+            <Card tone="amber" href={`/teaching/${c.id}/`} eyebrow={[c.data.code, c.data.term].filter(Boolean).join(' · ')} title={c.data.title} summary={c.data.summary} meta={[noteCount(c.id) > 0 && `${noteCount(c.id)} lecture notes`, c.data.level]} cta="Course" />
           ))}
+          {resourceCount > 0 && (
+            <a href="/resources/" class="group flex flex-col justify-between rounded-xl border border-dashed border-tone/50 bg-surface/60 p-5 text-ink no-underline transition duration-200 hover:-translate-y-0.5 hover:border-tone sm:p-6">
+              <div>
+                <p class="eyebrow mb-3 flex items-center gap-2 !text-tone"><span class="inline-block size-1.5 rounded-full bg-tone" aria-hidden="true"></span>Resources</p>
+                <p class="font-serif text-xl leading-snug">Lecture notes, slides and downloads for students</p>
+              </div>
+              <span class="mt-5 text-sm font-medium text-tone transition-transform duration-200 group-hover:translate-x-0.5">Browse resources →</span>
+            </a>
+          )}
         </div>
       </div>
     </section>
@@ -159,7 +182,7 @@ const num = () => String(++n).padStart(2, '0');
   {(teams.length > 0 || groups.length > 0) && (
     <section class="tone-green container-page py-10 sm:py-14" aria-labelledby="mentoring-h">
       <SectionHeader tone="indigo" number={num()} label="Mannaf Lab" title="Research group and mentoring" id="mentoring-h" href="/lab/" linkText="Visit Mannaf Lab" />
-      <div class="grid gap-6 md:grid-cols-2">
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {teams.map(async (t) => { const m = await cardPeople(t.data.people); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length + t.data.members.length ? `${m.length + t.data.members.length} members` : undefined]} />; })}
         {groups.map(async (g) => { const m = await cardPeople(g.data.people); return <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={/project/i.test(g.data.name) ? 'Project group' : 'Thesis group'} title={g.data.name} summary={g.data.projects[0]?.title ?? g.data.summary} people={m} meta={[m.length ? `${m.length} members` : undefined]} />; })}
       </div>
@@ -170,22 +193,23 @@ const num = () => String(++n).padStart(2, '0');
     </section>
   )}
 
-  <!-- Books & resources -->
-  {(books.length > 0 || resourceCount > 0) && (
+  <!-- Books -->
+  {books.length > 0 && (
     <section class="tone-rose border-y border-rule bg-surface py-10 sm:py-14" aria-labelledby="books-h">
       <div class="container-page">
-        <SectionHeader tone="rose" number={num()} label="Books & resources" title="Books and learning material" id="books-h" />
-        <div class="grid gap-6 md:grid-cols-[1fr_1fr]">
+        <SectionHeader tone="rose" number={num()} label="Books" title="Books" id="books-h" href="/books/" linkText="All books" />
+        <div class="grid gap-6 md:grid-cols-2">
           {books.map((b) => (
-            <Card href="/books/" eyebrow={b.data.status === 'published' ? `Book · ${b.data.year ?? ''}` : b.data.status.replace('-', ' ')} title={b.data.title} summary={b.data.publisher} />
+            <article class="reveal group relative flex gap-5 rounded-xl border border-rule bg-paper p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-tone/50 hover:shadow-[0_16px_32px_-18px_rgb(0_0_0/0.3)] sm:p-6">
+              {b.data.cover && <img src={b.data.cover} alt="" width="96" height="137" loading="lazy" decoding="async" class="h-auto w-20 shrink-0 self-start rounded-sm shadow-[0_10px_20px_-10px_rgb(0_0_0/0.45)] sm:w-24" />}
+              <div class="flex min-w-0 flex-1 flex-col">
+                <p class="eyebrow mb-2 flex items-center gap-2 !text-tone"><span class="inline-block size-1.5 rounded-full bg-tone" aria-hidden="true"></span>{b.data.status === 'published' ? ['Published', b.data.year].filter(Boolean).join(' · ') : b.data.status.replace('-', ' ')}</p>
+                <h3 class="font-serif text-xl font-medium leading-snug text-ink"><a href={`/books/#${b.id}`} class="link-quiet after:absolute after:inset-0">{b.data.title}</a></h3>
+                {b.data.subtitle && <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{b.data.subtitle}</p>}
+                <p class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-muted"><span class="truncate">{[b.data.edition, b.data.publisher].filter(Boolean).join(' · ')}</span><span class="shrink-0 text-sm font-medium text-tone transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">View →</span></p>
+              </div>
+            </article>
           ))}
-          <a href="/resources/" class="tone-amber group flex flex-col justify-between rounded-md border border-dashed border-tone/50 bg-tone-soft/40 p-6 text-ink no-underline transition hover:border-tone">
-            <div>
-              <p class="eyebrow mb-3">Resources</p>
-              <p class="font-serif text-xl">Lecture notes, slides and downloads for students</p>
-            </div>
-            <span class="mt-6 text-sm font-medium text-tone">Browse resources →</span>
-          </a>
         </div>
       </div>
     </section>
@@ -200,20 +224,19 @@ const num = () => String(++n).padStart(2, '0');
   )}
 
   <!-- Contact -->
-  <section class="container-page pb-14" aria-labelledby="contact-h">
-    <WaveDivider multi class="mb-12" />
-    <div class="tone-indigo relative grid gap-10 overflow-hidden rounded-md border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-8 sm:p-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+  <section class="container-page pb-12 sm:pb-16" aria-labelledby="contact-h">
+    <div class="tone-indigo relative grid gap-8 overflow-hidden rounded-xl border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12">
       <div>
         <p class="eyebrow">Get in touch</p>
-        <h2 id="contact-h" class="mt-3 text-3xl">Open to PhD positions and research collaboration</h2>
-        <p class="mt-4 text-muted">Prospective supervisors, collaborators and students are welcome to contact me.</p>
-        <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {profileLinks.map(([k, href]) => <li><a href={href} class="link-underline" rel="me noopener" target="_blank">{profileLinkLabels[k] ?? k}</a></li>)}
+        <h2 id="contact-h" class="mt-3 text-2xl sm:text-3xl">Open to PhD positions and research collaboration</h2>
+        <p class="mt-3 text-muted">Prospective supervisors, collaborators and students are welcome to contact me.</p>
+        <ul class="mt-5 flex flex-wrap gap-2 text-sm">
+          {profileLinks.map(([k, href]) => <li><a href={href} class="inline-flex items-center rounded-full border border-rule bg-surface/70 px-3 py-1.5 text-ink no-underline transition hover:border-accent/60 hover:text-accent" rel="me noopener" target="_blank">{profileLinkLabels[k] ?? k}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
         </ul>
       </div>
-      <div class="flex flex-col gap-3 lg:items-end">
-        <Button href={`mailto:${p.email}`} variant="primary">{p.email}</Button>
-        {p.altEmail && <a href={`mailto:${p.altEmail}`} class="link-underline inline-block py-1 text-sm">{p.altEmail}</a>}
+      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
+        <Button href={`mailto:${p.email}`} variant="primary" icon="mail">{p.email}</Button>
+        {p.altEmail && <Button href={`mailto:${p.altEmail}`} icon="mail">{p.altEmail}</Button>}
       </div>
     </div>
   </section>

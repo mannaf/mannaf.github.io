@@ -11,7 +11,7 @@ const details = citationDetails(d);
 const doiUrl = d.doi ? `https://doi.org/${d.doi}` : undefined;
 const link = `/publications/${pub.id}/`;
 ---
-<li {...attrs} class="group relative grid gap-x-6 gap-y-1 rounded-r-md border-l-2 border-rule bg-surface/60 py-5 pl-5 pr-4 transition-colors duration-200 hover:border-tone sm:grid-cols-[64px_1fr]">
+<li {...attrs} class="group relative grid gap-x-6 gap-y-1 rounded-xl border border-rule bg-surface px-5 py-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition duration-200 hover:border-tone/50 hover:shadow-[0_12px_28px_-18px_rgb(0_0_0/0.3)] sm:grid-cols-[64px_1fr] sm:px-6">
   {showYear && <span class="font-serif text-lg font-medium leading-snug text-tone">{d.year}</span>}
   <div class:list={[!showYear && 'sm:col-span-2']}>
     <h3 class="font-serif text-[1.15rem] font-medium leading-snug text-ink">

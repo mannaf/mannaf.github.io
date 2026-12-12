@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.0] — 2026-12-13 · Homepage redesign: spacing, cards, buttons (not yet deployed)
+- **Buttons:** one shared style site-wide: 44 px tall, rounded, soft shadow, lift on hover. Optional icons (arrow, download, mail, external). Used on the home, lab, PhD profile, books and 404 pages.
+- **Hero:** tagline left-aligned (no justified gaps); buttons "Explore my research →", "Download CV" (download icon) and "Contact" (mail icon).
+- **At-a-glance cards:** same style as all other cards (rounded, colour bar); 2 × 2 on phones instead of four stacked cards.
+- **Research profile:** research interests shown as coloured tags in a side card; new row of figures taken from the site's own content (publications, research projects, student groups, books), each linking to its page. Removes the tall empty column.
+- **Publications:** each item is now a bordered card (homepage and Publications page).
+- **Teaching:** course shown as a card (code · term, summary, number of lecture notes); the Resources card moved here, so "Courses and resources" fills one row.
+- **Mannaf Lab:** team and group cards in three columns on wide screens.
+- **Books:** own section with book covers, subtitle, edition and "View →".
+- **Contact box:** extra wave and gap above it removed; profile links as pills; both email addresses as buttons.
+
 ## [1.3.3] — 2026-12-13 · Tighter spacing (not yet deployed)
 - Page headers: less space above the title (96 → 48 px on desktop), between title, intro and the wave line, and below the wave line before the content. The title now sits 76 px below the menu instead of 128 px.
 - Space between sections reduced (80 → 56 px desktop, 40 px phone); section headings, lab header, course header, detail pages, footer and home page sections tightened to match.
