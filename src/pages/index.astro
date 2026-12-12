@@ -1,5 +1,5 @@
 ---
-import { cardPeople, groupOrder } from '@/lib/people';
+import { cardPeople, groupOrder, teamPeople } from '@/lib/people';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import { personSchema, websiteSchema } from '@/lib/schema';
 /** Home: identity first, then short sections that each link to a full page. Empty sections hide automatically. */
@@ -183,7 +183,7 @@ const num = () => String(++n).padStart(2, '0');
     <section class="tone-green container-page py-10 sm:py-14" aria-labelledby="mentoring-h">
       <SectionHeader tone="indigo" number={num()} label="Mannaf Lab" title="Research group and mentoring" id="mentoring-h" href="/lab/" linkText="Visit Mannaf Lab" />
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {teams.map(async (t) => { const m = await cardPeople(t.data.people); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length + t.data.members.length ? `${m.length + t.data.members.length} members` : undefined]} />; })}
+        {teams.map(async (t) => { const m = await teamPeople(t); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length ? `${m.length} members` : undefined]} />; })}
         {groups.map(async (g) => { const m = await cardPeople(g.data.people); return <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={/project/i.test(g.data.name) ? 'Project group' : 'Thesis group'} title={g.data.name} summary={g.data.projects[0]?.title ?? g.data.summary} people={m} meta={[m.length ? `${m.length} members` : undefined]} />; })}
       </div>
       <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">

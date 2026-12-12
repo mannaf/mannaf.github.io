@@ -1,5 +1,5 @@
 ---
-import { cardPeople, groupOrder } from '@/lib/people';
+import { cardPeople, groupOrder, teamPeople } from '@/lib/people';
 import { getCollection, getEntry, render } from 'astro:content';
 import LabLayout from '@/layouts/LabLayout.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
@@ -99,7 +99,7 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
     <section class="mt-10 sm:mt-14" aria-labelledby="act-h">
       <SectionHeader number={num()} label="Activities" title="Research teams and student groups" id="act-h" />
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {teams.map(async (t) => { const m = await cardPeople(t.data.people); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length + t.data.members.length ? `${m.length + t.data.members.length} members` : undefined]} />; })}
+        {teams.map(async (t) => { const m = await teamPeople(t); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length ? `${m.length} members` : undefined]} />; })}
         {groups.map(async (g) => { const m = await cardPeople(g.data.people); return <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={/project/i.test(g.data.name) ? 'Project group' : 'Thesis group'} title={g.data.name} summary={g.data.projects[0]?.title ?? g.data.summary} people={m} meta={[m.length ? `${m.length} members` : undefined]} />; })}
       </div>
     </section>

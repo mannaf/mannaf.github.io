@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.1] — 2026-12-13 · Research team: PAY Computational Fluid Dynamics (not yet deployed)
+- New research team **PAY Computational Fluid Dynamics (CFD)** (`src/content/teams/pay-cfd.md`) with members Md. Abde Mannaf, Md. Yousuf Ali and Proloy Chandra Pal, with photos. Overview, objectives, related publications and "how to join" drafted for the owner to review.
+- The placeholder team "Research team name" was removed.
+- Team cards (home, lab overview, Research Teams) now show photos of all team members, including members who are not lab students; member boxes on team pages restyled.
+
 ## [1.4.0] — 2026-12-13 · Homepage redesign: spacing, cards, buttons (not yet deployed)
 - **Buttons:** one shared style site-wide: 44 px tall, rounded, soft shadow, lift on hover. Optional icons (arrow, download, mail, external). Used on the home, lab, PhD profile, books and 404 pages.
 - **Hero:** tagline left-aligned (no justified gaps); buttons "Explore my research →", "Download CV" (download icon) and "Contact" (mail icon).

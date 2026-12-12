@@ -5,13 +5,13 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Card from '@/components/ui/Card.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import { byOrder, isPublished } from '@/lib/format';
-import { cardPeople } from '@/lib/people';
+import { teamPeople } from '@/lib/people';
 
 const teams = (await getCollection('teams', isPublished)).sort(byOrder);
 const active = teams.filter((t) => t.data.status === 'active');
 const past = teams.filter((t) => t.data.status === 'past');
-const members = new Map(await Promise.all(teams.map(async (t) => [t.id, await cardPeople(t.data.people)] as const)));
-const card = (t: (typeof teams)[number]) => { const m = members.get(t.id) ?? []; const n = m.length + t.data.members.length; return { people: m, meta: [n ? `${n} members` : undefined, t.data.projects?.length ? `${t.data.projects.length} projects` : undefined] }; };
+const members = new Map(await Promise.all(teams.map(async (t) => [t.id, await teamPeople(t)] as const)));
+const card = (t: (typeof teams)[number]) => { const m = members.get(t.id) ?? []; const n = m.length; return { people: m, meta: [n ? `${n} members` : undefined, t.data.projects?.length ? `${t.data.projects.length} projects` : undefined] }; };
 ---
 <LabLayout title="Research Teams" intro="Collaborative research teams that bring students and researchers together around shared mathematical questions.">
   {teams.length === 0 ? <EmptyState what="research teams" /> : (

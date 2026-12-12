@@ -41,7 +41,7 @@ const title = stripPlaceholders(d.name);
       <div><dt class="eyebrow mb-1">Area</dt><dd class="text-ink"><Text value={d.area} /></dd></div>
       <div><dt class="eyebrow mb-1">Status</dt><dd class="capitalize text-ink">{d.status}</dd></div>
       {d.founded && <div><dt class="eyebrow mb-1">Founded</dt><dd class="text-ink">{d.founded}</dd></div>}
-      <div><dt class="eyebrow mb-1">Members</dt><dd class="text-ink">{d.members.filter((m) => m.public).length || '—'}</dd></div>
+      <div><dt class="eyebrow mb-1">Members</dt><dd class="text-ink">{people.length + d.members.filter((m) => m.public).length || '—'}</dd></div>
     </dl>
   </Fragment>
 </DetailLayout>

@@ -1,6 +1,6 @@
 ---
-name: "[[PLACEHOLDER: Research team name]]"
-area: "[[PLACEHOLDER: Research area]]"
+name: PAY_CFD_Project 01
+area: CFD
 summary: "[[PLACEHOLDER: One or two sentences describing the team]]"
 status: active
 objectives:

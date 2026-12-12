@@ -51,3 +51,10 @@ export async function cardPeople(refs: { id: { id: string } }[]) {
 /** Thesis groups first (01, 02, …), then project groups. */
 export const groupOrder = (a: { data: { name: string; order: number } }, b: { data: { name: string; order: number } }) =>
   Number(/^project/i.test(a.data.name)) - Number(/^project/i.test(b.data.name)) || a.data.name.localeCompare(b.data.name, undefined, { numeric: true }) || a.data.order - b.data.order;
+
+/** Everyone on a research team for cards: lab people plus typed team members (photo only with consent). */
+export async function teamPeople(t: { data: { people: { id: { id: string } }[]; members: { name: string; public: boolean; consent: boolean; photo?: string }[] } }) {
+  const lab = await cardPeople(t.data.people);
+  const typed = t.data.members.filter((m) => m.public).map((m) => ({ name: m.name, photo: m.consent ? m.photo : undefined }));
+  return [...lab, ...typed];
+}

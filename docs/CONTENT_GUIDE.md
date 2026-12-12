@@ -84,7 +84,7 @@ These sample files still hold `[[PLACEHOLDER …]]` text (shown highlighted on t
 - Past event with photos: `src/content/events/2026-11-15-placeholder-research-meeting.md` (placeholder pictures in `public/images/events/placeholder-research-meeting/`).
 - Gallery album: `src/content/gallery/2026-10-05-placeholder-lab-day.md` (pictures in `public/images/gallery/2026/`). While there are fewer than 12 real photos, `GALLERY.forcePage` is `true` so the Gallery page stays visible.
 - Former member: `src/content/people/placeholder-alumnus.md` (with a placeholder picture, `public/images/people/placeholder-alumnus.webp`).
-- Research team: `src/content/teams/research-team-1.md`.
+- Research team: `src/content/teams/pay-cfd.md` (PAY Computational Fluid Dynamics).
 - Resource: `src/content/resources/placeholder-lecture-slides.md` + `public/files/resources/placeholder-resource.pdf`.
 - Lecture note: `src/content/teaching/notes/linear-algebra/01-placeholder-lecture.mdx`.
 
