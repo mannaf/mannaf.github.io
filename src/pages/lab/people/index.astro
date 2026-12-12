@@ -35,7 +35,7 @@ const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD && groups.length > 1;
   <PICard />
 
   {useFilter && (
-    <div class="mt-12 flex flex-wrap items-center gap-2" role="group" aria-label="Filter people" data-people-filter>
+    <div class="mt-10 flex flex-wrap items-center gap-2" role="group" aria-label="Filter people" data-people-filter>
       <span class="eyebrow mr-2">Show</span>
       <button type="button" data-sel="" aria-pressed="true" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">Everyone</button>
       {current.map(({ c }) => <button type="button" data-sel={`cat:${c}`} aria-pressed="false" class="rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:border-tone aria-pressed:bg-tone aria-pressed:text-white dark:aria-pressed:text-paper">{PEOPLE_CATEGORIES[c].label}</button>)}
@@ -46,10 +46,10 @@ const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD && groups.length > 1;
   )}
 
   {current.length > 0 && (
-    <section class="mt-16" aria-labelledby="cur-h" data-people-section="current">
+    <section class="mt-8 sm:mt-10" aria-labelledby="cur-h" data-people-section="current">
       <SectionHeader number="01" label="Current members" title="Current members" id="cur-h" />
       {current.map(({ c, list }) => (
-        <div class="mb-14" data-group={c}>
+        <div class="mb-10" data-group={c}>
           <h3 class="mb-6 font-serif text-xl">{PEOPLE_CATEGORIES[c].label} <span class="font-sans text-sm text-muted">({list.length})</span></h3>
           <div class="space-y-10">
             {blocks(list).map(({ g, members }) => (
@@ -71,7 +71,7 @@ const useFilter = people.length >= PEOPLE_FILTER_THRESHOLD && groups.length > 1;
   )}
 
   {alumni.length > 0 && (
-    <section class="mt-16" aria-labelledby="alu-h" data-people-section="alumni">
+    <section class="mt-10 sm:mt-12" aria-labelledby="alu-h" data-people-section="alumni">
       <SectionHeader number={current.length > 0 ? '02' : '01'} label="Alumni" title="Alumni" id="alu-h" />
       {alumni.map(({ c, list }) => (
         <div class="mb-12" data-group={c}>

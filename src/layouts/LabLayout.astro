@@ -11,15 +11,15 @@ const { title, intro, description = intro, eyebrow, searchable = true, home = fa
 <BaseLayout title={title} description={description} searchable={searchable}>
   <slot name="head" slot="head" />
   <header class="lab-band relative overflow-hidden text-white">
-    <div class:list={['container-page relative pt-8 pb-8 sm:pt-14 sm:pb-12', Astro.slots.has('band-aside') && 'lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:gap-12']}>
+    <div class:list={['container-page relative pt-6 pb-6 sm:pt-10 sm:pb-8', Astro.slots.has('band-aside') && 'lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:gap-12']}>
       <div>
       <a href="/lab/" class="inline-block rounded-md no-underline opacity-95 transition hover:opacity-100"><LabMark size={home ? 'lg' : 'sm'} inverse subtitle={home} /></a>
       {!home && <>
-        {eyebrow && <p class="mt-6 text-xs font-medium uppercase tracking-[0.1em] text-white/75">{eyebrow}</p>}
-        <h1 class:list={['max-w-3xl text-4xl !text-white sm:text-[2.6rem]', eyebrow ? 'mt-2' : 'mt-6']}>{title}</h1>
+        {eyebrow && <p class="mt-5 text-xs font-medium uppercase tracking-[0.1em] text-white/75">{eyebrow}</p>}
+        <h1 class:list={['max-w-3xl text-4xl !text-white sm:text-[2.6rem]', eyebrow ? 'mt-2' : 'mt-5']}>{title}</h1>
       </>}
       {home && <h1 class="sr-only">{title}</h1>}
-      {intro && <p class:list={['text-flow text-lg text-white/85', home ? 'mt-8 leading-relaxed sm:text-xl' : 'mt-4']}>{intro}</p>}
+      {intro && <p class:list={['text-flow text-lg text-white/85', home ? 'mt-6 leading-relaxed sm:text-xl' : 'mt-3']}>{intro}</p>}
       <slot name="hero" />
       </div>
       {Astro.slots.has('band-aside') && <div class="hidden lg:block"><slot name="band-aside" /></div>}
@@ -27,7 +27,7 @@ const { title, intro, description = intro, eyebrow, searchable = true, home = fa
     <WaveDivider multi class="relative opacity-90" />
   </header>
   <LabNav />
-  <div class="tone-indigo container-page pt-12 pb-24">
+  <div class="tone-indigo container-page pt-8 pb-16">
     <slot />
   </div>
 </BaseLayout>

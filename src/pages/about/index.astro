@@ -30,17 +30,17 @@ const education = p.education.map((e) => ({
     )}
   </div>
 
-  <section class="mt-20" aria-labelledby="exp-h">
+  <section class="mt-10 sm:mt-14" aria-labelledby="exp-h">
     <SectionHeader number="01" label="Experience" title="Academic positions" id="exp-h" />
     <Timeline items={positions} />
   </section>
 
-  <section class="mt-20" aria-labelledby="edu-h">
+  <section class="mt-10 sm:mt-14" aria-labelledby="edu-h">
     <SectionHeader number="02" label="Education" title="Education" id="edu-h" />
     <Timeline items={education} />
   </section>
 
-  <section class="mt-20 grid gap-12 lg:grid-cols-2" aria-label="Skills and languages">
+  <section class="mt-10 sm:mt-14 grid gap-12 lg:grid-cols-2" aria-label="Skills and languages">
     <div>
       <SectionHeader number="03" label="Skills" title="Technical skills" />
       <dl class="space-y-5">
@@ -56,7 +56,7 @@ const education = p.education.map((e) => ({
   </section>
 
   {p.training.length > 0 && (
-    <section class="mt-20" aria-labelledby="train-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="train-h">
       <SectionHeader number="05" label="Professional development" title="Training and workshops" id="train-h" />
       <ul class="grid gap-x-10 gap-y-4 md:grid-cols-2">
         {p.training.map((t) => (

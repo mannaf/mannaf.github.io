@@ -27,7 +27,7 @@ const years = [...new Set(past.map((e) => e.data.date.getUTCFullYear()))];
     <p data-empty class="text-muted" hidden={upcoming.length > 0}>No upcoming events are scheduled at the moment. Past events are listed below.</p>
   </section>
 
-  <section class="mt-20" aria-labelledby="past-h" data-section="past" hidden={past.length === 0}>
+  <section class="mt-10 sm:mt-14" aria-labelledby="past-h" data-section="past" hidden={past.length === 0}>
     <SectionHeader number="02" label="Archive" title="Past events" id="past-h" />
     <ol class="space-y-4" data-list="past">{past.map((e) => <EventCard event={e} upcoming={false} />)}</ol>
     {years.length > 1 && <p class="mt-6 text-sm text-muted">Years: {years.join(' · ')}</p>}

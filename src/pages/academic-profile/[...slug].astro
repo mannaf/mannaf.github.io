@@ -54,52 +54,52 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
     </div>
   </div>
 
-  <section class="mt-16" aria-labelledby="focus-h">
+  <section class="mt-10 sm:mt-12" aria-labelledby="focus-h">
     <SectionHeader number={num()} label="Focus" title="Research interests" id="focus-h" />
     <ul class="flex flex-wrap gap-2">{p.researchInterests.map((r) => <li><Tag auto={r}>{r}</Tag></li>)}</ul>
   </section>
 
   {Statement && (
-    <section class="mt-20" aria-labelledby="stmt-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="stmt-h">
       <SectionHeader number={num()} label="Statement" title={text!.data.title} id="stmt-h" />
       <div class="prose-academic max-w-(--container-prose)"><Statement /></div>
     </section>
   )}
 
   {mode === 'phd-applicant' && (
-    <section class="mt-20" aria-labelledby="edu-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="edu-h">
       <SectionHeader number={num()} label="Background" title="Academic background" id="edu-h" href="/about/" linkText="Full biography" />
       <Timeline items={timeline(p.education)} />
     </section>
   )}
 
-  <section class="mt-20" aria-labelledby="exp-h">
+  <section class="mt-10 sm:mt-14" aria-labelledby="exp-h">
     <SectionHeader number={num()} label="Experience" title={mode === 'phd-applicant' ? 'Research and academic experience' : 'Positions'} id="exp-h" />
     <Timeline items={positions} />
   </section>
 
   {projects.length > 0 && (
-    <section class="mt-20" aria-labelledby="proj-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="proj-h">
       <SectionHeader number={num()} label="Research" title="Research projects" id="proj-h" href="/research/" linkText="Research" />
       <div class="grid gap-6 md:grid-cols-2">{projects.map((r) => <Card tone="indigo" href={`/research/${r.id}/`} eyebrow={r.data.status === 'ongoing' ? 'Ongoing' : 'Project'} title={r.data.title} summary={r.data.summary} />)}</div>
     </section>
   )}
 
   {(mode === 'phd-applicant' ? selected : selected.length ? selected : pubs.slice(0, 5)).length > 0 && (
-    <section class="mt-20" aria-labelledby="pubs-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="pubs-h">
       <SectionHeader number={num()} label="Publications" title={mode === 'phd-applicant' ? 'Selected publications (first author)' : 'Selected publications'} id="pubs-h" href="/publications/" linkText={`All ${pubs.length} publications`} />
       <ol class="space-y-3">{(mode === 'phd-applicant' ? selected : selected.length ? selected : pubs.slice(0, 5)).map((pub) => <PubItem pub={pub} cite />)}</ol>
     </section>
   )}
 
   {p.talks.length > 0 && (
-    <section class="mt-20" aria-labelledby="talks-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="talks-h">
       <SectionHeader number={num()} label="Presentations" title="Conference presentations" id="talks-h" />
       <TalkList talks={p.talks} />
     </section>
   )}
 
-  <section class="mt-20 rounded-md border border-rule bg-surface p-6 sm:p-8" aria-labelledby="links-h">
+  <section class="mt-10 sm:mt-14 rounded-md border border-rule bg-surface p-6 sm:p-8" aria-labelledby="links-h">
     <h2 id="links-h" class="eyebrow">Academic profiles and contact</h2>
     <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
       {links.map(([k, href]) => <li><a href={href} target="_blank" rel="me noopener" class="link-underline">{profileLinkLabels[k] ?? k} ↗</a></li>)}

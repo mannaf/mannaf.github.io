@@ -17,26 +17,26 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
 ---
 <LabLayout title="Join Us" intro={JOIN.welcome}>
   {msc.length > 0 && (
-    <section aria-labelledby="msc-h" class="mb-16">
+    <section aria-labelledby="msc-h" class="mb-12">
       <SectionHeader number={num()} label="MSc" title="For MSc students" id="msc-h" />
       <div class="space-y-5">{msc.map((o) => <OpportunityCard op={o} />)}</div>
     </section>
   )}
   {bsc.length > 0 && (
-    <section aria-labelledby="bsc-h" class="mb-16">
+    <section aria-labelledby="bsc-h" class="mb-12">
       <SectionHeader number={num()} label="BSc" title="For BSc students" id="bsc-h" />
       <div class="space-y-5">{bsc.map((o) => <OpportunityCard op={o} />)}</div>
     </section>
   )}
   {other.length > 0 && (
-    <section aria-labelledby="oth-h" class="mb-16">
+    <section aria-labelledby="oth-h" class="mb-12">
       <SectionHeader number={num()} label="More" title="Other opportunities" id="oth-h" />
       <div class="space-y-5">{other.map((o) => <OpportunityCard op={o} />)}</div>
     </section>
   )}
 
   {funding.length > 0 && (
-    <section aria-labelledby="fund-h" class="mb-16">
+    <section aria-labelledby="fund-h" class="mb-12">
       <SectionHeader number={num()} label="Funding" title="Funding information" id="fund-h" />
       <ul class="grid gap-4 md:grid-cols-2">
         {funding.map((f) => (

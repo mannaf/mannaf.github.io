@@ -55,7 +55,7 @@ const num = () => String(++n).padStart(2, '0');
   <JsonLd slot="head" data={[personSchema(p), websiteSchema()]} />
   <!-- Hero -->
   <section class="tone-teal relative overflow-hidden border-b border-rule bg-[radial-gradient(ellipse_at_top_left,var(--c-teal-soft),transparent_55%),radial-gradient(ellipse_at_bottom_right,var(--c-indigo-soft),transparent_50%)]">
-    <div class="container-page grid items-center gap-8 pt-10 sm:gap-12 pb-16 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 lg:pb-20">
+    <div class="container-page grid items-center gap-8 pt-8 sm:gap-10 pb-12 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14 lg:pb-14">
       <div>
         <p class="eyebrow reveal flex flex-wrap items-center gap-x-2"><span class="text-[var(--c-teal)]">Applied Mathematics</span><span aria-hidden="true">·</span><span class="text-[var(--c-indigo)]">Collective Behavior</span><span aria-hidden="true">·</span><span class="text-[var(--c-coral)]">Complex Systems</span></p>
         <h1 class="reveal mt-5 text-[2.6rem] leading-[1.05] sm:text-[3.5rem]">{p.name}</h1>
@@ -94,7 +94,7 @@ const num = () => String(++n).padStart(2, '0');
   </section>
 
   <!-- About -->
-  <section class="container-page py-14 sm:py-20" aria-labelledby="about-h">
+  <section class="container-page py-10 sm:py-14" aria-labelledby="about-h">
     <SectionHeader tone="teal" number={num()} label="About" title="Research profile" id="about-h" href="/about/" linkText="More about me" />
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
       <p class="reveal text-flow text-lg leading-relaxed">{firstBioParagraph}</p>
@@ -109,7 +109,7 @@ const num = () => String(++n).padStart(2, '0');
 
   <!-- Research -->
   {research.length > 0 && (
-    <section class="tone-indigo border-y border-rule bg-surface py-14 sm:py-20" aria-labelledby="research-h">
+    <section class="tone-indigo border-y border-rule bg-surface py-10 sm:py-14" aria-labelledby="research-h">
       <div class="container-page">
         <SectionHeader tone="indigo" number={num()} label="Research" title="Current research" id="research-h" href="/research/" linkText="All research" />
         <div class="grid gap-6 md:grid-cols-2">
@@ -125,7 +125,7 @@ const num = () => String(++n).padStart(2, '0');
 
   <!-- Selected publications -->
   {selected.length > 0 && (
-    <section class="tone-coral container-page py-14 sm:py-20" aria-labelledby="pubs-h">
+    <section class="tone-coral container-page py-10 sm:py-14" aria-labelledby="pubs-h">
       <SectionHeader tone="coral" number={num()} label="Publications" title="Selected publications" id="pubs-h" href="/publications/" linkText={`All ${allPubs.length} publications`} />
       <p class="-mt-4 mb-6 text-sm text-muted">First-author journal articles.</p>
       <ol class="space-y-3">{selected.map((pub) => <PubItem pub={pub} />)}</ol>
@@ -134,7 +134,7 @@ const num = () => String(++n).padStart(2, '0');
 
   <!-- Teaching -->
   {courses.length > 0 && (
-    <section class="tone-amber border-y border-rule bg-[var(--c-amber-soft)]/40 py-14 sm:py-20" aria-labelledby="teaching-h">
+    <section class="tone-amber border-y border-rule bg-[var(--c-amber-soft)]/40 py-10 sm:py-14" aria-labelledby="teaching-h">
       <div class="container-page">
         <SectionHeader tone="amber" number={num()} label="Teaching" title="Courses this year" id="teaching-h" href="/teaching/" linkText="Teaching & notes" />
         <div class="grid gap-10 md:grid-cols-2">
@@ -157,7 +157,7 @@ const num = () => String(++n).padStart(2, '0');
 
   <!-- Mentoring -->
   {(teams.length > 0 || groups.length > 0) && (
-    <section class="tone-green container-page py-14 sm:py-20" aria-labelledby="mentoring-h">
+    <section class="tone-green container-page py-10 sm:py-14" aria-labelledby="mentoring-h">
       <SectionHeader tone="indigo" number={num()} label="Mannaf Lab" title="Research group and mentoring" id="mentoring-h" href="/lab/" linkText="Visit Mannaf Lab" />
       <div class="grid gap-6 md:grid-cols-2">
         {teams.map(async (t) => { const m = await cardPeople(t.data.people); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length + t.data.members.length ? `${m.length + t.data.members.length} members` : undefined]} />; })}
@@ -172,7 +172,7 @@ const num = () => String(++n).padStart(2, '0');
 
   <!-- Books & resources -->
   {(books.length > 0 || resourceCount > 0) && (
-    <section class="tone-rose border-y border-rule bg-surface py-14 sm:py-20" aria-labelledby="books-h">
+    <section class="tone-rose border-y border-rule bg-surface py-10 sm:py-14" aria-labelledby="books-h">
       <div class="container-page">
         <SectionHeader tone="rose" number={num()} label="Books & resources" title="Books and learning material" id="books-h" />
         <div class="grid gap-6 md:grid-cols-[1fr_1fr]">
@@ -193,14 +193,14 @@ const num = () => String(++n).padStart(2, '0');
 
   <!-- News -->
   {news.length > 0 && (
-    <section class="tone-sky container-page py-14 sm:py-20" aria-labelledby="news-h">
+    <section class="tone-sky container-page py-10 sm:py-14" aria-labelledby="news-h">
       <SectionHeader tone="sky" number={num()} label="News" title="Recent news" id="news-h" href="/news/" linkText="All news" />
       <ol class="divide-y divide-rule">{news.map((item) => <NewsItem item={item} />)}</ol>
     </section>
   )}
 
   <!-- Contact -->
-  <section class="container-page pb-20" aria-labelledby="contact-h">
+  <section class="container-page pb-14" aria-labelledby="contact-h">
     <WaveDivider multi class="mb-12" />
     <div class="tone-indigo relative grid gap-10 overflow-hidden rounded-md border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-8 sm:p-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
       <div>

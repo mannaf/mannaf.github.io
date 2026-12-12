@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.3] — 2026-12-13 · Tighter spacing (not yet deployed)
+- Page headers: less space above the title (96 → 48 px on desktop), between title, intro and the wave line, and below the wave line before the content. The title now sits 76 px below the menu instead of 128 px.
+- Space between sections reduced (80 → 56 px desktop, 40 px phone); section headings, lab header, course header, detail pages, footer and home page sections tightened to match.
+- Pages are 3–12 % shorter; no content removed.
+
 ## [1.3.2] — 2026-12-12 · Full-width, justified text (not yet deployed)
 - Page intros and all long text (biography, teaching philosophy, research statement, project pages, course pages, contact, news, teams, groups, lab) now use the full page width instead of a narrow column.
 - Paragraphs are justified with automatic hyphenation on tablets and desktops; on phones (under 480 px wide) they stay left-aligned to avoid large gaps between words. Tables, captions and maths stay left-aligned.

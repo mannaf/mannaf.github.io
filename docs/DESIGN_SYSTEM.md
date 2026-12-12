@@ -62,7 +62,7 @@ Fonts are self-hosted via `@fontsource-variable/*` (no external requests). Maths
 
 ## Layout
 - `container-page` → max 1120 px; `container-prose` → same 1120 px (text uses the full page width; paragraphs justified with hyphenation from 480 px up, left-aligned on phones — utility `text-flow`); side padding 20/32 px.
-- Spacing on the 8-pt scale; 64–128 px between major sections.
+- Spacing on the 8-pt scale; 40 px (phone) / 56 px (desktop) between major sections (`mt-10 sm:mt-14`); page header 32/48 px above the title; section heading `mb-6`.
 - Radius 6 px (`rounded-md`); shadow only on hover.
 
 ## Utilities

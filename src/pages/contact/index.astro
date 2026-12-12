@@ -31,5 +31,5 @@ const links = Object.entries(p.links).filter(([, v]) => v) as [string, string][]
       <ul class="mt-4 space-y-2">{links.map(([k, href]) => <li><a href={href} target="_blank" rel="me noopener" class="link-underline">{profileLinkLabels[k] ?? k} ↗</a></li>)}</ul>
     </section>
   </div>
-  {Body && <div class="prose-academic mt-14 max-w-(--container-prose)"><Body /></div>}
+  {Body && <div class="prose-academic mt-10 max-w-(--container-prose)"><Body /></div>}
 </PageLayout>

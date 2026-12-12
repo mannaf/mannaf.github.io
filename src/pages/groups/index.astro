@@ -25,7 +25,7 @@ const card = (g: (typeof groups)[number]) => ({ people: members.get(g.id) ?? [],
         </section>
       )}
       {past.length > 0 && (
-        <section class="mt-16" aria-labelledby="past-h">
+        <section class="mt-10 sm:mt-12" aria-labelledby="past-h">
           <SectionHeader number="02" label="Archive" title="Past groups" id="past-h" />
           <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{past.map((g) => <Card tone="rose" href={`/groups/${g.id}/`} eyebrow={eyebrow(g)} title={g.data.name} summary={g.data.projects[0]?.title ?? g.data.summary} {...card(g)} />)}</div>
         </section>

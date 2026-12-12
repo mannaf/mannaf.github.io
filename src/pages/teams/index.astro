@@ -25,7 +25,7 @@ const card = (t: (typeof teams)[number]) => { const m = members.get(t.id) ?? [];
         </section>
       )}
       {past.length > 0 && (
-        <section class="mt-16" aria-labelledby="past-h">
+        <section class="mt-10 sm:mt-12" aria-labelledby="past-h">
           <SectionHeader number="02" label="Archive" title="Past teams" id="past-h" />
           <div class="grid gap-6 md:grid-cols-2">
             {past.map((t) => <Card tone="green" href={`/teams/${t.id}/`} eyebrow={t.data.area} title={t.data.name} summary={t.data.summary} {...card(t)} />)}

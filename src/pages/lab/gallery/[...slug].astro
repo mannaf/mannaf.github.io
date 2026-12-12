@@ -31,7 +31,7 @@ const chip = 'rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:b
   </div>
 
   {years.map((y) => (
-    <section class="mb-20 last:mb-0" aria-labelledby={`y${y}-h`} id={`y${y}`} data-year>
+    <section class="mb-14 last:mb-0" aria-labelledby={`y${y}-h`} id={`y${y}`} data-year>
       <h2 id={`y${y}-h`} class="flex items-baseline gap-3 text-4xl text-tone">{y}<span class="font-sans text-sm font-normal text-muted">{albums.filter((a) => a.year === y).reduce((n, a) => n + a.photos.length, 0)} photos</span></h2>
       <div class="mt-8 space-y-14">
         {albums.filter((a) => a.year === y).map((a) => (
@@ -48,7 +48,7 @@ const chip = 'rounded-full border border-rule px-3 py-1.5 text-sm aria-pressed:b
       </div>
     </section>
   ))}
-  <p class="mt-16 border-t border-rule pt-6 text-xs text-muted">Photos are published with the permission of the people shown. To ask for a photo to be removed, email <a href={`mailto:${LAB.contactEmail}?subject=${encodeURIComponent('Gallery photo')}`} class="link-underline">{LAB.contactEmail}</a>.</p>
+  <p class="mt-12 border-t border-rule pt-6 text-xs text-muted">Photos are published with the permission of the people shown. To ask for a photo to be removed, email <a href={`mailto:${LAB.contactEmail}?subject=${encodeURIComponent('Gallery photo')}`} class="link-underline">{LAB.contactEmail}</a>.</p>
 </LabLayout>
 
 <script>

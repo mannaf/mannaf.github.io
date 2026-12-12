@@ -24,10 +24,10 @@ const prev = siblings[i - 1], next = siblings[i + 1];
 ---
 <DetailLayout updated={lastUpdated(entry.filePath)} tone="amber" title={d.title} description={d.summary && stripPlaceholders(d.summary)} eyebrow={course?.data.title}
   crumbs={[{ label: 'Teaching', href: '/teaching/' }, { label: course?.data.title ?? 'Course', href: `/teaching/${d.course.id}/` }, { label: d.lecture ? `Lecture ${d.lecture}` : d.title }]}>
-  {d.summary && <p slot="lead" class="mt-5 text-flow text-lg text-muted"><Text value={d.summary} /></p>}
+  {d.summary && <p slot="lead" class="mt-3 text-flow text-lg text-muted"><Text value={d.summary} /></p>}
   <Content components={mdxComponents} />
   <MediaBlock videos={entry.data.videos} gallery={entry.data.gallery} />
-  <nav class="not-prose mt-14 flex justify-between gap-4 border-t border-rule pt-6 text-sm" aria-label="Lecture navigation">
+  <nav class="not-prose mt-10 flex justify-between gap-4 border-t border-rule pt-6 text-sm" aria-label="Lecture navigation">
     {prev ? <a href={`/teaching/notes/${prev.id}/`} class="link-underline">← {stripPlaceholders(prev.data.title)}</a> : <span></span>}
     {next && <a href={`/teaching/notes/${next.id}/`} class="link-underline text-right">{stripPlaceholders(next.data.title)} →</a>}
   </nav>

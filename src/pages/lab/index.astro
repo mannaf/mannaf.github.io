@@ -53,7 +53,7 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
     </aside>
   </section>
 
-  <section class="mt-20" aria-labelledby="themes-h">
+  <section class="mt-10 sm:mt-14" aria-labelledby="themes-h">
     <SectionHeader number={num()} label="Research" title="Research themes" id="themes-h" href="/research/" linkText="Research and publications" />
     <ol class="grid gap-5 md:grid-cols-3">
       {LAB.themes.map((t, i) => (
@@ -71,7 +71,7 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
     )}
   </section>
 
-  <section class="mt-20" aria-labelledby="pi-h">
+  <section class="mt-10 sm:mt-14" aria-labelledby="pi-h">
     <SectionHeader number={num()} label="People" title="Principal investigator and team" id="pi-h" href="/lab/people/" linkText="All people" />
     <PICard compact />
     {current.length > 0 && (
@@ -88,7 +88,7 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
   </section>
 
   {nextEvents.length > 0 && (
-    <section class="mt-20" aria-labelledby="ev-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="ev-h">
       <SectionHeader number={num()} label="Events" title="Upcoming events" id="ev-h" href="/lab/events/" linkText="All events" />
       <ol class="space-y-4">{nextEvents.slice(0, 3).map((e) => <EventCard event={e} upcoming />)}</ol>
     </section>
@@ -96,7 +96,7 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
   {nextEvents.length === 0 && eventList.length > 0 && <p class="mt-10 text-sm"><a href="/lab/events/" class="link-underline">Past events and activities →</a></p>}
 
   {(teams.length > 0 || groups.length > 0) && (
-    <section class="mt-20" aria-labelledby="act-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="act-h">
       <SectionHeader number={num()} label="Activities" title="Research teams and student groups" id="act-h" />
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {teams.map(async (t) => { const m = await cardPeople(t.data.people); return <Card tone="green" href={`/teams/${t.id}/`} eyebrow="Research team" title={t.data.name} summary={t.data.summary} people={m} meta={[m.length + t.data.members.length ? `${m.length + t.data.members.length} members` : undefined]} />; })}
@@ -106,20 +106,20 @@ let n = 0; const num = () => String(++n).padStart(2, '0');
   )}
 
   {strip.length > 0 && (
-    <section class="mt-20" aria-labelledby="life-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="life-h">
       <SectionHeader number={num()} label="Gallery" title="Lab life" id="life-h" href={gallery.pageActive ? '/lab/gallery/' : undefined} linkText="All photos" />
       <Gallery images={strip} label="Latest photos" captions={false} layout="strip" class="" />
     </section>
   )}
 
   {collabs.length > 0 && (
-    <section class="mt-20" aria-labelledby="col-h">
+    <section class="mt-10 sm:mt-14" aria-labelledby="col-h">
       <SectionHeader number={num()} label="Network" title="Collaborators" id="col-h" href="/lab/collaborators/" linkText="All collaborators" />
       <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{collabs.map((x) => <CollaboratorCard c={x.c} hasProfile={x.hasProfile} jointPapers={x.jointPapers} />)}</div>
     </section>
   )}
 
-  <section class="mt-20 grid gap-6 rounded-xl border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-8 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+  <section class="mt-10 sm:mt-14 grid gap-6 rounded-xl border border-rule bg-[linear-gradient(135deg,var(--c-indigo-soft),var(--c-teal-soft))] p-8 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
     <div>
       <p class="eyebrow !text-tone">Get involved</p>
       <h2 class="mt-2 text-3xl">Interested in working with us?</h2>
