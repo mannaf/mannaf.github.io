@@ -46,9 +46,9 @@ The team brings together mathematical modelling and numerical computation. It co
 - Check simulations against analytical solutions, such as soliton and travelling-wave solutions, and against published benchmark problems.
 - Visualise and interpret flow fields, and study their stability and bifurcations.
 
-## Related work
+<!-- ## Related work
 
 Earlier publications by Md. Abde Mannaf on nonlinear waves in fluids:
 
 - [Phase plane bifurcation analysis of water wave dynamics in the simplified modified Camassa–Holm model with friction and wind effects](/publications/2025-smch-phase-plane-bifurcation/)
-- [Exploration of soliton solutions and bifurcation analysis in fluid dynamics governed by the M-fractional (3+1)-dimensional gBKP equation](/publications/2026-gbkp-solitons-bifurcation/)
+- [Exploration of soliton solutions and bifurcation analysis in fluid dynamics governed by the M-fractional (3+1)-dimensional gBKP equation](/publications/2026-gbkp-solitons-bifurcation/) -->
